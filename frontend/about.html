@@ -3,207 +3,123 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About - KargoGraph Route Optimizer</title>
+  <title>About – KargoGraph</title>
 
-  <!-- Google Fonts: Inter & Montserrat -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#f0f5fa',
-              100: '#e1ecf6',
-              200: '#c3daee',
-              300: '#95c0e2',
-              400: '#60a0d2',
-              500: '#3b83c2',
-              600: '#2768a7',
-              700: '#1e5287',
-              800: '#1b4570',
-              900: '#0c2340',
-              950: '#061324',
-            },
-            accent: {
-              cyan: '#0284c7',
-              sky: '#38bdf8',
-            }
+            brand:{50:'#f0f5fa',100:'#e1ecf6',200:'#c3daee',300:'#95c0e2',400:'#60a0d2',500:'#3b83c2',600:'#2768a7',700:'#1e5287',800:'#1b4570',900:'#0c2340',950:'#061324'},
+            accent:{cyan:'#0284c7',sky:'#38bdf8'}
           },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            heading: ['Montserrat', 'Impact', 'Arial Black', 'sans-serif'],
+          fontFamily:{
+            sans:['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'],
+            heading:['Montserrat','Impact','Arial Black','sans-serif'],
           }
         }
       }
     }
   </script>
-
   <style>
-    .brand-title {
-      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      letter-spacing: -0.04em;
-    }
-    .skewed-tag {
-      transform: skewX(-12deg);
-    }
-    .skewed-tag > span {
-      transform: skewX(12deg);
-      display: inline-block;
-    }
+    .brand-title{font-family:'Montserrat',sans-serif;letter-spacing:-0.04em;}
+    .skewed-tag{transform:skewX(-12deg);}
+    .skewed-tag>span{transform:skewX(12deg);display:inline-block;}
   </style>
 </head>
 
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-brand-900 selection:text-white">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
 
-  <!-- ================= TOP NAVBAR ================= -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      
-      <!-- Group & Course Info -->
-      <div class="flex items-center space-x-3">
-        <a href="home.html" class="flex items-center text-brand-900 group">
-          <svg class="w-8 h-8 mr-2 text-brand-900 transition-transform group-hover:scale-105" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M2 7h5v2H2V7zm-1 4h6v2H1v-2zm3 4h4v2H4v-2z" opacity="0.75"/>
-            <path d="M9 5h7c.55 0 1 .45 1 1v2h2.5c.38 0 .73.22.89.55l2 4c.07.14.11.3.11.45V16c0 .55-.45 1-1 1h-1.18c-.41 1.16-1.52 2-2.82 2s-2.41-.84-2.82-2H13.82c-.41 1.16-1.52 2-2.82 2s-2.41-.84-2.82-2H8c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h1zm8.5 4V7H9v8h.18c.41-1.16 1.52-2 2.82-2s2.41.84 2.82 2h1.36c.41-1.16 1.52-2 2.82-2s2.41.84 2.82 2h.5v-2.5l-1.6-3.2A1 1 0 0 0 20 11h-2.5zm-5.5 8c.83 0 1.5-.67 1.5-1.5S12.83 14 12 14s-1.5.67-1.5 1.5.67 1.5 1.5 1.5zm6.5 0c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5-1.5.67-1.5 1.5.67 1.5 1.5 1.5z"/>
-          </svg>
-          <div class="leading-none">
-            <span class="text-xs font-black tracking-widest text-brand-900 uppercase">CPE 3104 | GROUP 5</span>
-            <span class="block text-[10px] text-slate-500 font-medium">Final Course Project</span>
-          </div>
-        </a>
-      </div>
+  <div id="navbar-placeholder"></div>
 
-      <!-- Center Navbar Links -->
-      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-        <a href="home.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Return Home
-        </a>
-        <a href="plan_route.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-          Plan Route
-        </a>
-        <a href="home.html#saved-routes" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-          Saved Routes
-        </a>
-        <a href="about.html" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-brand-900 bg-brand-50 border border-brand-200 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          About
-        </a>
-      </nav>
-
-      <!-- Authors Badge (Ayap | Lastimozo | Racelis) -->
-      <div class="flex items-center space-x-2">
-        <div class="skewed-tag bg-brand-900 text-white px-3.5 py-1.5 rounded shadow-sm hover:bg-brand-800 transition-colors">
-          <span class="text-xs font-bold tracking-wider uppercase">AYAP | LASTIMOZO | RACELIS</span>
-        </div>
-      </div>
-
-    </div>
-  </header>
-
-  <!-- ================= ABOUT CONTENT ================= -->
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-    
     <div class="space-y-6">
-      
-      <!-- Header Banner -->
+
+      <!-- Header -->
       <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="text-xs font-black tracking-widest text-sky-600 uppercase">CPE 3104 / CPE 411 Project Documentation</span>
-            <h1 class="brand-title text-3xl font-black text-brand-900 uppercase mt-1">About KargoGraph</h1>
-            <p class="text-slate-600 text-sm mt-2 max-w-2xl">
-              An interactive, data structure-driven logistics pathfinding platform engineered to solve real-world distribution challenges through Dijkstra's shortest path algorithm.
-            </p>
-          </div>
-          <div class="flex items-center gap-3">
-            <a href="plan_route.html" class="px-4 py-2 bg-brand-900 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-brand-800 transition-colors flex items-center gap-1.5">
-              Launch Route Planner &rarr;
-            </a>
-          </div>
-        </div>
+        <span class="text-xs font-black tracking-widest text-sky-600 uppercase">CPE 3104 / CPE 411 Project Documentation</span>
+        <h1 class="brand-title text-3xl font-black text-brand-900 uppercase mt-1">About KargoGraph</h1>
+        <p class="text-slate-600 text-sm mt-2 max-w-2xl">
+          An interactive, data structure-driven logistics pathfinding platform engineered to solve
+          real-world distribution challenges through Dijkstra's shortest path algorithm.
+        </p>
       </div>
 
-      <!-- Grid Cards -->
+      <!-- Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <!-- Algorithm Details -->
+
+        <!-- Algorithm -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
-          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           </div>
           <h2 class="text-lg font-bold text-brand-900">Dijkstra's Shortest Path Algorithm</h2>
           <p class="text-xs text-slate-600 leading-relaxed">
-            The core engine utilizes Dijkstra's greedy pathfinding algorithm equipped with a binary Min-Heap (Priority Queue) to find optimal routes in <code class="bg-slate-100 px-1 py-0.5 rounded text-brand-900 font-bold">O((V + E) log V)</code> time complexity. Edge relaxation dynamically updates tentative distances across delivery nodes until the destination is reached.
+            The core engine uses Dijkstra's greedy pathfinding with a binary Min-Heap Priority Queue to
+            find optimal routes in <code class="bg-slate-100 px-1 py-0.5 rounded text-brand-900 font-bold">O((V + E) log V)</code>
+            time. Edge relaxation dynamically updates tentative distances across delivery nodes until the
+            destination is reached.
           </p>
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-700 space-y-1">
             <div>&bull; <strong>Graph Type:</strong> Weighted Undirected Adjacency List</div>
-            <div>&bull; <strong>Data Representation:</strong> JSON location nodes & coordinates</div>
-            <div>&bull; <strong>Fuel Rate Model:</strong> 0.12 Liters / km (light-medium freight)</div>
+            <div>&bull; <strong>Data:</strong> JSON location nodes &amp; coordinates</div>
+            <div>&bull; <strong>Fuel Rate:</strong> 0.12 L/km (light-medium freight)</div>
           </div>
         </div>
 
-        <!-- Project Authors -->
+        <!-- Team -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           </div>
           <h2 class="text-lg font-bold text-brand-900">Group 5 Development Team</h2>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Developed as the final culminating project for Computer Engineering Data Structures & Algorithms.
+            Developed as the final culminating project for Computer Engineering Data Structures &amp; Algorithms.
           </p>
-          <div class="space-y-2 pt-1 text-xs">
+          <div class="space-y-2 text-xs">
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
               <span class="font-bold text-slate-800">Ayap</span>
-              <span class="text-slate-500 font-medium">Backend & Algorithm Logic</span>
+              <span class="text-slate-500">Backend &amp; Algorithm Logic</span>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
               <span class="font-bold text-slate-800">Lastimozo</span>
-              <span class="text-slate-500 font-medium">Frontend & Interactive Network UI</span>
+              <span class="text-slate-500">Frontend &amp; Interactive Network UI</span>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
               <span class="font-bold text-slate-800">Racelis</span>
-              <span class="text-slate-500 font-medium">Dataset Curation & Integration</span>
+              <span class="text-slate-500">Dataset Curation &amp; Integration</span>
             </div>
           </div>
         </div>
 
       </div>
 
-      <!-- Navigation Footer CTA -->
+      <!-- CTA footer bar -->
       <div class="bg-gradient-to-r from-brand-900 to-brand-700 rounded-2xl p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h3 class="text-base font-bold">Ready to analyze logistical networks?</h3>
+          <h3 class="text-base font-bold">Ready to analyse logistical networks?</h3>
           <p class="text-xs text-sky-200">Test multi-point connectivity, view step-by-step turns, and calculate fuel costs.</p>
         </div>
-        <div class="flex items-center gap-3">
-          <a href="home.html" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-semibold transition-colors">
-            Return Home
-          </a>
-          <a href="plan_route.html" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-white rounded-lg text-xs font-bold shadow transition-colors">
-            Plan Route &rarr;
-          </a>
-        </div>
+        <a href="plan_route.html" class="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-white rounded-xl text-xs font-bold shadow transition-colors whitespace-nowrap">
+          Plan a Route →
+        </a>
       </div>
 
     </div>
-
   </main>
 
-  <!-- ================= FOOTER ================= -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
     <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-      <p>&copy; 2026 KargoGraph | Group 5: Ayap, Lastimozo, Racelis | CPE 3104 Data Structures & Algorithms</p>
+      &copy; 2026 KargoGraph | Group 5: Ayap, Lastimozo, Racelis | CPE 3104 Data Structures &amp; Algorithms
     </div>
   </footer>
 
+  <script src="auth.js"></script>
+  <script>injectNavbar("about");</script>
 </body>
 </html>

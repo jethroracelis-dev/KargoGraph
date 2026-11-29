@@ -145,56 +145,7 @@
 
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-brand-900 selection:text-white">
 
-  <!-- ================= TOP HEADER BAR & NAVBAR ================= -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      
-      <!-- Group & Course Info -->
-      <div class="flex items-center space-x-3">
-        <!-- Delivery Truck Vector Icon with Speed Lines -->
-        <a href="home.html" class="flex items-center text-brand-900 group">
-          <svg class="w-8 h-8 mr-2 text-brand-900 transition-transform group-hover:scale-105" viewBox="0 0 24 24" fill="currentColor">
-            <!-- Speed Motion Trails -->
-            <path d="M2 7h5v2H2V7zm-1 4h6v2H1v-2zm3 4h4v2H4v-2z" opacity="0.75"/>
-            <!-- Truck Cab & Cargo -->
-            <path d="M9 5h7c.55 0 1 .45 1 1v2h2.5c.38 0 .73.22.89.55l2 4c.07.14.11.3.11.45V16c0 .55-.45 1-1 1h-1.18c-.41 1.16-1.52 2-2.82 2s-2.41-.84-2.82-2H13.82c-.41 1.16-1.52 2-2.82 2s-2.41-.84-2.82-2H8c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h1zm8.5 4V7H9v8h.18c.41-1.16 1.52-2 2.82-2s2.41.84 2.82 2h1.36c.41-1.16 1.52-2 2.82-2s2.41.84 2.82 2h.5v-2.5l-1.6-3.2A1 1 0 0 0 20 11h-2.5zm-5.5 8c.83 0 1.5-.67 1.5-1.5S12.83 14 12 14s-1.5.67-1.5 1.5.67 1.5 1.5 1.5zm6.5 0c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5-1.5.67-1.5 1.5.67 1.5 1.5 1.5z"/>
-          </svg>
-          <div class="leading-none">
-            <span class="text-xs font-black tracking-widest text-brand-900 uppercase">CPE 3104 | GROUP 5</span>
-            <span class="block text-[10px] text-slate-500 font-medium">Final Course Project</span>
-          </div>
-        </a>
-      </div>
-
-      <!-- Center Navbar Links -->
-      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-        <a href="home.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Return Home
-        </a>
-        <a href="plan_route.html" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-brand-900 bg-brand-50 border border-brand-200 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-          Plan Route
-        </a>
-        <a href="home.html#saved-routes" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-          Saved Routes
-        </a>
-        <a href="about.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          About
-        </a>
-      </nav>
-
-      <!-- Authors Badge (Ayap | Lastimozo | Racelis) -->
-      <div class="flex items-center space-x-2">
-        <div class="skewed-tag bg-brand-900 text-white px-3.5 py-1.5 rounded shadow-sm hover:bg-brand-800 transition-colors">
-          <span class="text-xs font-bold tracking-wider uppercase">AYAP | LASTIMOZO | RACELIS</span>
-        </div>
-      </div>
-
-    </div>
-  </header>
+  <div id="navbar-placeholder"></div>
 
   <!-- ================= MAIN CONTENT ================= -->
   <!-- On vertical screens (1 col), Interactive Logistics Network displays FIRST! -->
@@ -239,13 +190,6 @@
                 <span>Fit Map</span>
               </button>
 
-              <!-- 3. FIXED COORDS / PHYSICS TOGGLE -->
-              <button id="physics-toggle-btn" onclick="togglePhysics()" title="Toggle node physics animation"
-                class="text-xs bg-white hover:bg-slate-100 text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 shadow-sm transition-all duration-150 cursor-pointer flex items-center gap-1.5 active:scale-95">
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-400" id="physics-indicator"></span>
-                <span>Fixed Coords</span>
-              </button>
-
             </div>
 
           </div>
@@ -255,7 +199,7 @@
             <div class="flex items-center space-x-3 sm:space-x-4">
               <span class="flex items-center gap-1.5">
                 <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block border-2 border-white shadow-sm"></span>
-                <span class="font-medium text-slate-700">Start Stop</span>
+                <span class="font-medium text-slate-700">Start Location</span>
               </span>
               <span class="flex items-center gap-1.5">
                 <span class="w-3 h-3 rounded-full bg-rose-500 inline-block border-2 border-white shadow-sm"></span>
@@ -267,7 +211,7 @@
               </span>
               <span class="flex items-center gap-1.5">
                 <span class="w-3 h-3 rounded-full bg-brand-900 inline-block border-2 border-white shadow-sm"></span>
-                <span class="font-medium text-slate-700">Other Stops</span>
+                <span class="font-medium text-slate-700">Other Locations</span>
               </span>
             </div>
 
@@ -363,7 +307,7 @@
 
                 <!-- Searchable Type-ahead Combobox (Tom Select) -->
                 <div class="start-ts w-full">
-                  <select id="start-select" placeholder="Type to search stop (e.g. SM City, Stop A)..."></select>
+                  <select id="start-select" placeholder="Type to search location (e.g. SM City, LIMA Estate)..."></select>
                 </div>
               </div>
 
@@ -407,7 +351,7 @@
 
                 <!-- Searchable Type-ahead Combobox (Tom Select) -->
                 <div class="dest-ts w-full">
-                  <select id="dest-select" placeholder="Type to search stop (e.g. SM City, Stop I)..."></select>
+                  <select id="dest-select" placeholder="Type to search location (e.g. SM City, Robinsons)..."></select>
                 </div>
               </div>
 
@@ -452,9 +396,18 @@
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
               <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Route Itinerary</h3>
             </div>
-            <span class="text-[11px] font-bold text-brand-900 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">
-              Dijkstra Optimal
-            </span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-brand-900 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">
+                Dijkstra Optimal
+              </span>
+              <!-- Save Route button (only visible when logged in AND a route is loaded) -->
+              <button id="save-route-btn"
+                onclick="openSaveRouteModal()"
+                class="hidden text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                Save
+              </button>
+            </div>
           </div>
 
           <!-- Total Distance & Fuel Stats -->
@@ -543,8 +496,7 @@
     let selectedDest = null;
     let currentSelectMode = 'start'; // 'start' or 'dest'
     let currentRoutePath = [];
-    let useCoordinates = false; // Controlled by backend use_coordinates flag
-    let physicsEnabled = true;
+    let useCoordinates = true;
     let labelsVisible = true; // Display labels state (default ON)
 
     // Tom Select Instances
@@ -602,7 +554,7 @@
           if (data && data.locations && Object.keys(data.locations).length > 0) {
             graphData = data;
             rawLocations = data.locations;
-            useCoordinates = data.use_coordinates !== undefined ? Boolean(data.use_coordinates) : true;
+            useCoordinates = true;
             renderVisNetwork(data.nodes, data.edges);
             return;
           }
@@ -638,7 +590,7 @@
 
         nodes.push({
           id: id,
-          label: `Stop ${name}`,
+          label: `${name}`,
           place: name,
           x: x * 100,
           y: y * -100,
@@ -666,33 +618,78 @@
           to: e.to,
           distance: e.distance,
           shorter_distance: shorterDist,
-          length: shorterDist * 100,
           label: `${e.distance} km`
         };
       });
 
-      graphData = { nodes, edges, locations: rawLocations, use_coordinates: useCoordinates };
+      graphData = { nodes, edges, locations: rawLocations, use_coordinates: true };
       renderVisNetwork(nodes, edges);
     }
 
     function renderVisNetwork(nodesArray, edgesArray) {
       const container = document.getElementById('network-canvas');
 
-      physicsEnabled = !useCoordinates;
-      syncPhysicsButtonUI();
-
       // Update location count badge
       const badge = document.getElementById('locations-count-badge');
       if (badge) badge.textContent = `${nodesArray.length} Locations`;
 
+      // Detect if coordinates are geographic (GPS lat/lng) or Cartesian
+      let isGps = false;
+      let minLat = Infinity, maxLat = -Infinity;
+      let minLng = Infinity, maxLng = -Infinity;
+
+      nodesArray.forEach(n => {
+        const xVal = (n.orig_x !== undefined && n.orig_x !== null) ? Number(n.orig_x) : (n.x !== undefined ? Number(n.x) : null);
+        const yVal = (n.orig_y !== undefined && n.orig_y !== null) ? Number(n.orig_y) : (n.y !== undefined ? Number(n.y) : null);
+        if (xVal !== null && yVal !== null && Math.abs(xVal) > 10 && Math.abs(yVal) > 10) {
+          isGps = true;
+          if (xVal < minLat) minLat = xVal;
+          if (xVal > maxLat) maxLat = xVal;
+          if (yVal < minLng) minLng = yVal;
+          if (yVal > maxLng) maxLng = yVal;
+        }
+      });
+
+      const centerLat = isGps ? (minLat + maxLat) / 2 : 0;
+      const centerLng = isGps ? (minLng + maxLng) / 2 : 0;
+      const latSpan = isGps ? Math.max(maxLat - minLat, 0.001) : 1;
+      const scale = isGps ? (1400 / latSpan) : 100;
+      const cosLat = isGps ? Math.cos(centerLat * Math.PI / 180) : 1;
+
       const formattedNodes = nodesArray.map(n => {
-        const coordNote = useCoordinates ? `(${n.orig_x}, ${n.orig_y})` : `Temporarily ignored (${n.orig_x}, ${n.orig_y})`;
-        const nodeObj = {
+        let posX = 0;
+        let posY = 0;
+
+        const rawX = (n.orig_x !== undefined && n.orig_x !== null) ? Number(n.orig_x) : (n.x !== undefined ? Number(n.x) : 0);
+        const rawY = (n.orig_y !== undefined && n.orig_y !== null) ? Number(n.orig_y) : (n.y !== undefined ? Number(n.y) : 0);
+
+        if (isGps) {
+          // In locations.json, place[1] (rawX) is Latitude, place[2] (rawY) is Longitude
+          // Longitude maps to X axis, Latitude maps to -Y axis (so North is up)
+          posX = (rawY - centerLng) * scale * cosLat;
+          posY = -(rawX - centerLat) * scale;
+        } else if (n.x !== undefined && n.y !== undefined) {
+          posX = Number(n.x);
+          posY = Number(n.y);
+        } else {
+          posX = rawX * 100;
+          posY = rawY * -100;
+        }
+
+        const coordNote = `(${rawX}, ${rawY})`;
+        const placeName = n.place || n.id;
+        return {
           id: n.id,
-          label: labelsVisible ? `Stop ${n.place || n.id}` : '',
-          title: `Stop ${n.place || n.id} (Node ${n.id})\nCoordinates: ${coordNote}\nNeighbors: ${(n.neighbors || []).length} roads`,
+          label: labelsVisible ? `${placeName}` : '',
+          title: `${placeName} (Node ${n.id})\nCoordinates: ${coordNote}\nNeighbors: ${(n.neighbors || []).length} roads`,
           shape: 'dot',
           size: 26,
+          x: Math.round(posX),
+          y: Math.round(posY),
+          fixed: {
+            x: true,
+            y: true
+          },
           font: {
             color: '#ffffff',
             face: 'Inter, sans-serif',
@@ -703,11 +700,6 @@
           },
           color: getNodeColor(n.id)
         };
-        if (useCoordinates && n.x !== undefined && n.x !== null && n.y !== undefined && n.y !== null) {
-          nodeObj.x = n.x;
-          nodeObj.y = n.y;
-        }
-        return nodeObj;
       });
 
       const directedEdgeSet = new Set(edgesArray.map(e => `${e.from}-${e.to}`));
@@ -718,7 +710,7 @@
         const distVal = (e.distance !== undefined && e.distance !== null) ? Number(e.distance) : (e.label ? parseFloat(e.label) : 0);
         const hasReverse = directedEdgeSet.has(`${e.to}-${e.from}`);
         edgeDistances[edgeId] = distVal;
-        const edgeObj = {
+        return {
           id: edgeId,
           from: e.from,
           to: e.to,
@@ -739,10 +731,6 @@
             ? { enabled: true, type: 'curvedCW', roundness: 0.15 }
             : { enabled: true, type: 'continuous', roundness: 0.08 }
         };
-        if (e.length !== undefined && e.length !== null) {
-          edgeObj.length = Number(e.length);
-        }
-        return edgeObj;
       });
 
       visNodes = new vis.DataSet(formattedNodes);
@@ -750,22 +738,11 @@
 
       const options = {
         physics: {
-          enabled: physicsEnabled,
-          barnesHut: {
-            gravitationalConstant: -2500,
-            centralGravity: 0.25,
-            springConstant: 0.04,
-            damping: 0.12,
-            avoidOverlap: 0.8
-          },
-          stabilization: {
-            enabled: true,
-            iterations: 300
-          }
+          enabled: false
         },
         interaction: {
           hover: true,
-          dragNodes: true,
+          dragNodes: false,
           zoomView: true,
           dragView: true,
           navigationButtons: false
@@ -782,15 +759,10 @@
         }
       });
 
-      // Fit map cleanly after initial render and physics stabilization
+      // Fit map cleanly after initial render
       network.once('afterDrawing', function() {
         setTimeout(() => fitNetwork(false), 80);
       });
-      if (physicsEnabled) {
-        network.once('stabilized', function() {
-          fitNetwork(false);
-        });
-      }
     }
 
     // Initialize Tom Select searchable comboboxes
@@ -800,7 +772,7 @@
         const id = parseInt(idStr);
         optionsList.push({
           value: id,
-          text: `Stop ${info.place}`,
+          text: `${info.place}`,
           subtext: `Node ${id}`,
           coords: `${info.x}, ${info.y}`
         });
@@ -838,7 +810,7 @@
 
         tomSelectStart = new TomSelect('#start-select', {
           ...commonConfig,
-          placeholder: 'Type start stop...',
+          placeholder: 'Type start location...',
           onChange: function(val) {
             if (val && parseInt(val) !== selectedStart) {
               onSelectChange('start', val);
@@ -848,7 +820,7 @@
 
         tomSelectDest = new TomSelect('#dest-select', {
           ...commonConfig,
-          placeholder: 'Type destination stop...',
+          placeholder: 'Type destination...',
           onChange: function(val) {
             if (val && parseInt(val) !== selectedDest) {
               onSelectChange('dest', val);
@@ -998,7 +970,7 @@
 
       if (selectedStart && rawLocations[selectedStart]) {
         const info = rawLocations[selectedStart];
-        startDisplay.textContent = `Node ${selectedStart} — Stop ${info.place}`;
+        startDisplay.textContent = `Node ${selectedStart} — ${info.place}`;
         startCoord.textContent = `${info.x}, ${info.y}`;
         startConn.textContent = `${info.neighbors ? info.neighbors.length : 0} Road Connections`;
       } else {
@@ -1013,7 +985,7 @@
 
       if (selectedDest && rawLocations[selectedDest]) {
         const info = rawLocations[selectedDest];
-        destDisplay.textContent = `Node ${selectedDest} — Stop ${info.place}`;
+        destDisplay.textContent = `Node ${selectedDest} — ${info.place}`;
         destCoord.textContent = `${info.x}, ${info.y}`;
         destConn.textContent = `${info.neighbors ? info.neighbors.length : 0} Road Connections`;
       } else {
@@ -1044,7 +1016,7 @@
           const id = parseInt(idStr);
           nodeUpdates.push({
             id: id,
-            label: labelsVisible ? `Stop ${info.place}` : '',
+            label: labelsVisible ? `${info.place}` : '',
             font: { size: labelsVisible ? 13 : 0 }
           });
         }
@@ -1098,7 +1070,7 @@
           id: id,
           color: color,
           size: size,
-          label: labelsVisible ? `Stop ${info.place}` : '',
+          label: labelsVisible ? `${info.place}` : '',
           font: { size: labelsVisible ? 13 : 0 }
         });
       }
@@ -1194,12 +1166,12 @@
           success: true,
           reachable: true,
           start: startId,
-          start_name: `Stop ${rawLocations[startId].place}`,
+          start_name: `${rawLocations[startId].place}`,
           destination: endId,
-          destination_name: `Stop ${rawLocations[endId].place}`,
+          destination_name: `${rawLocations[endId].place}`,
           total_distance: 0,
           path: [startId],
-          hops: [{ step: 1, node_id: startId, place_name: `Stop ${rawLocations[startId].place}`, leg_distance: 0, cumulative_distance: 0 }],
+          hops: [{ step: 1, node_id: startId, place_name: `${rawLocations[startId].place}`, leg_distance: 0, cumulative_distance: 0 }],
           total_stops: 1,
           fuel_liters: 0,
           fuel_cost_php: 0,
@@ -1264,7 +1236,7 @@
         hops.push({
           step: i + 1,
           node_id: nId,
-          place_name: `Stop ${rawLocations[nId].place}`,
+          place_name: `${rawLocations[nId].place}`,
           leg_distance: leg,
           cumulative_distance: cumulative
         });
@@ -1278,9 +1250,9 @@
         success: true,
         reachable: true,
         start: startId,
-        start_name: `Stop ${rawLocations[startId].place}`,
+        start_name: `${rawLocations[startId].place}`,
         destination: endId,
-        destination_name: `Stop ${rawLocations[endId].place}`,
+        destination_name: `${rawLocations[endId].place}`,
         total_distance: totalDist,
         path: path,
         hops: hops,
@@ -1354,6 +1326,9 @@
           animation: { duration: 500, easingFunction: 'easeInOutQuad' }
         });
       }
+
+      // Notify auth layer so Save button can be shown
+      if (typeof onRouteCalculated === 'function') onRouteCalculated(data);
     }
 
     function focusNodeOnMap(nodeId) {
@@ -1395,48 +1370,6 @@
       });
     }
 
-    function syncPhysicsButtonUI() {
-      const indicator = document.getElementById('physics-indicator');
-      const btnText = document.querySelector('#physics-toggle-btn span:last-child');
-      if (!indicator || !btnText) return;
-
-      if (physicsEnabled) {
-        indicator.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
-        btnText.textContent = "Physics ON";
-      } else {
-        indicator.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
-        btnText.textContent = useCoordinates ? "Fixed Coords" : "Physics OFF";
-      }
-    }
-
-    function togglePhysics() {
-      physicsEnabled = !physicsEnabled;
-      syncPhysicsButtonUI();
-
-      if (network) {
-        if (physicsEnabled) {
-          network.setOptions({ physics: { enabled: true } });
-        } else {
-          network.setOptions({ physics: { enabled: false } });
-
-          // Restore exact fixed coordinates from locations.json only when coordinate display is enabled
-          if (useCoordinates && visNodes) {
-            const resetPositions = [];
-            for (const [idStr, info] of Object.entries(rawLocations)) {
-              const id = parseInt(idStr);
-              resetPositions.push({
-                id: id,
-                x: info.x * 100,
-                y: info.y * -100
-              });
-            }
-            visNodes.update(resetPositions);
-            setTimeout(() => fitNetwork(true), 80);
-          }
-        }
-      }
-    }
-
     function resetResultsCard() {
       document.getElementById('res-distance').textContent = '--';
       document.getElementById('res-fuel').textContent = '--';
@@ -1468,6 +1401,116 @@
 
     // Start on DOM ready
     window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+  <!-- ── Save Route Modal ── -->
+  <div id="save-route-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-brand-900">Save Route</h3>
+        </div>
+        <button onclick="closeSaveRouteModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div id="save-route-preview" class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1"></div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Route Name</label>
+          <input id="save-route-name" type="text" placeholder="e.g. Daily Delivery Run"
+            class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-brand-900 focus:ring-2 focus:ring-brand-900/10 transition">
+        </div>
+        <div id="save-route-msg" class="hidden text-xs px-3 py-2 rounded-lg font-medium"></div>
+        <div class="flex gap-2.5 justify-end pt-1">
+          <button onclick="closeSaveRouteModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Cancel</button>
+          <button onclick="confirmSaveRoute()" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-colors">Save Route</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    injectNavbar("plan");
+
+    // ── Save Route integration ──
+    // currentRouteData is set by the main app whenever a route is successfully calculated
+    let currentRouteData = null;
+
+    // Hook into the existing displayResults function by wrapping it after page load
+    window.addEventListener('DOMContentLoaded', function() {
+      const params = new URLSearchParams(location.search);
+      const preStart = params.get('start');
+      const preDest  = params.get('dest');
+      if (preStart && preDest) {
+        // Wait for initApp to finish, then trigger selection
+        setTimeout(() => {
+          if (window.tomSelectStart && window.tomSelectDest) {
+            tomSelectStart.setValue(preStart);
+            tomSelectDest.setValue(preDest);
+            const btn = document.getElementById('find-route-btn') || document.querySelector('[onclick*="findRoute"]');
+            if (btn) btn.click();
+          }
+        }, 800);
+      }
+    });
+
+    function onRouteCalculated(data) {
+      currentRouteData = data;
+      const saveBtn = document.getElementById('save-route-btn');
+      if (saveBtn && KGAuth.isLoggedIn() && data && data.success) {
+        saveBtn.classList.remove('hidden');
+      }
+    }
+
+    function openSaveRouteModal() {
+      if (!currentRouteData) return;
+      const d = currentRouteData;
+      document.getElementById('save-route-preview').innerHTML = `
+        <div><strong>${d.start_name}</strong> → <strong>${d.destination_name}</strong></div>
+        <div class="text-slate-500 mt-0.5">${d.total_distance} km &bull; ${d.fuel_liters} L &bull; ₱${d.fuel_cost_php}</div>`;
+      document.getElementById('save-route-name').value = `${d.start_name} → ${d.destination_name}`;
+      document.getElementById('save-route-msg').classList.add('hidden');
+      document.getElementById('save-route-modal').classList.remove('hidden');
+    }
+
+    function closeSaveRouteModal() {
+      document.getElementById('save-route-modal').classList.add('hidden');
+    }
+
+    function confirmSaveRoute() {
+      const name = document.getElementById('save-route-name').value.trim();
+      const d    = currentRouteData;
+      if (!d) return;
+      const r = KGAuth.saveRoute({
+        name:      name || undefined,
+        start:     d.start,
+        startName: d.start_name,
+        dest:      d.destination,
+        destName:  d.destination_name,
+        distKm:    d.total_distance,
+        fuelL:     d.fuel_liters,
+        fuelPhp:   d.fuel_cost_php,
+        path:      d.path,
+      });
+      const msgEl = document.getElementById('save-route-msg');
+      if (r.ok) {
+        msgEl.textContent = '✓ Route saved! View it in Saved Routes.';
+        msgEl.className   = 'text-xs px-3 py-2 rounded-lg font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        msgEl.classList.remove('hidden');
+        setTimeout(closeSaveRouteModal, 1800);
+      } else {
+        msgEl.textContent = r.error;
+        msgEl.className   = 'text-xs px-3 py-2 rounded-lg font-medium bg-red-50 text-red-800 border border-red-200';
+        msgEl.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSaveRouteModal(); });
   </script>
 
 </body>

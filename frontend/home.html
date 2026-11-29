@@ -3,43 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KargoGraph - Fuel-Efficient Logistics Route Optimizer</title>
+  <title>KargoGraph – Home</title>
 
-  <!-- Google Fonts: Oswald, Work Sans, Montserrat, Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Oswald:wght@500;600;700&family=Work+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Work+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#f0f5fa',
-              100: '#e1ecf6',
-              200: '#c3daee',
-              300: '#95c0e2',
-              400: '#60a0d2',
-              500: '#3b83c2',
-              600: '#2768a7',
-              700: '#1e5287',
-              800: '#1b4570',
-              900: '#0c2340', // Reference Dark Navy
-              950: '#061324',
-            },
-            accent: {
-              cyan: '#0284c7',
-              sky: '#38bdf8',
-            }
+            brand: { 50:'#f0f5fa',100:'#e1ecf6',200:'#c3daee',300:'#95c0e2',400:'#60a0d2',500:'#3b83c2',600:'#2768a7',700:'#1e5287',800:'#1b4570',900:'#0c2340',950:'#061324' },
+            accent: { cyan:'#0284c7', sky:'#38bdf8' }
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            heading: ['Montserrat', 'Impact', 'Arial Black', 'sans-serif'],
-            oswald: ['Oswald', 'sans-serif'],
-            worksans: ['Work Sans', 'sans-serif'],
+            sans: ['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'],
+            heading: ['Montserrat','Impact','Arial Black','sans-serif'],
+            worksans: ['Work Sans','sans-serif'],
           }
         }
       }
@@ -47,191 +29,113 @@
   </script>
 
   <style>
-    .brand-title {
-      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      letter-spacing: -0.04em;
-    }
+    .brand-title { font-family:'Montserrat',sans-serif; letter-spacing:-0.04em; }
+    .skewed-tag  { transform:skewX(-12deg); }
+    .skewed-tag>span { transform:skewX(12deg); display:inline-block; }
 
-    .skewed-tag {
-      transform: skewX(-12deg);
-    }
-    .skewed-tag > span {
-      transform: skewX(12deg);
-      display: inline-block;
-    }
-
-    /* Colleague's interactive menu movement & glowing border effect preserved and enhanced */
-    .animated-nav-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    /* ── Animated menu items ── */
+    .animated-nav-menu { display:flex; flex-direction:column; gap:14px; }
 
     .nav-item-animated {
       position: relative;
-      background: linear-gradient(135deg, #0c2340 0%, #1e5287 100%);
+      background: linear-gradient(135deg,#0c2340 0%,#1e5287 100%);
       border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(12, 35, 64, 0.18);
-      transform: translateX(0);
-      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), 
-                  padding 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  box-shadow 0.35s ease,
-                  border-color 0.35s ease;
+      /* visible border so the outline glow has something to sit on */
+      border: 1.5px solid rgba(59,130,246,0.25);
       cursor: pointer;
       overflow: visible;
-      border: 1px solid rgba(59, 130, 246, 0.3);
+      transform: translateX(0);
+      transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
     }
 
-    /* Rainbow glowing border animation on hover (from original website/style.css) */
+    /* Outline-only rainbow glow — uses mask to cut out the interior */
     .nav-item-animated::before {
-      content: '';
-      z-index: -1;
-      pointer-events: none;
-      position: absolute;
-      inset: -3px;
-      background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
-      background-size: 400%;
-      filter: blur(6px);
-      opacity: 0;
-      border-radius: 15px;
+      content:'';
+      pointer-events:none;
+      position:absolute;
+      inset:-2px;
+      border-radius:14px;
+      background: linear-gradient(45deg,#ff0000,#ff7300,#fffb00,#48ff00,#00ffd5,#002bff,#7a00ff,#ff00c8,#ff0000);
+      background-size:400%;
       animation: glowing 18s linear infinite;
-      transition: opacity 0.3s ease-in-out;
+      opacity:0;
+      transition:opacity .3s ease-in-out;
+      /* knock out interior so only the border ring shows */
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor;
+      mask-composite:exclude;
+      padding:2px;
     }
 
     @keyframes glowing {
-      0% { background-position: 0 0; }
-      50% { background-position: 400% 0; }
-      100% { background-position: 0 0; }
+      0%   { background-position:0 0; }
+      50%  { background-position:400% 0; }
+      100% { background-position:0 0; }
     }
 
-    /* Hover effect: shifts horizontally to the right and increases padding */
-    .nav-item-animated:hover {
-      transform: translateX(25px);
-      box-shadow: 0 10px 25px -3px rgba(12, 35, 64, 0.35), 0 4px 6px -4px rgba(12, 35, 64, 0.2);
-    }
-
-    .nav-item-animated:hover::before {
-      opacity: 0.9;
-    }
+    .nav-item-animated:hover { transform:translateX(24px); box-shadow:0 8px 22px -4px rgba(12,35,64,.35); }
+    .nav-item-animated:hover::before { opacity:1; }
 
     .nav-link-content {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 22px;
-      width: 100%;
-      height: 100%;
-      color: white;
-      text-decoration: none;
-      border-radius: 11px;
-      transition: padding 0.3s ease;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:15px 20px; width:100%; color:white;
+      text-decoration:none; border-radius:11px;
+      transition:padding .3s ease;
     }
+    .nav-item-animated:hover .nav-link-content { padding:18px 22px; }
 
-    .nav-item-animated:hover .nav-link-content {
-      padding: 20px 24px;
-    }
-
-    /* Grid pattern background */
     .bg-grid-pattern {
-      background-image: radial-gradient(rgba(12, 35, 64, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
+      background-image:radial-gradient(rgba(12,35,64,.07) 1px,transparent 1px);
+      background-size:24px 24px;
     }
   </style>
 </head>
 
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-brand-900 selection:text-white bg-grid-pattern">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans bg-grid-pattern">
 
-  <!-- ================= TOP NAVBAR ================= -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      
-      <!-- Group & Course Info -->
-      <div class="flex items-center space-x-3">
-        <!-- Delivery Truck Vector Icon with Speed Lines -->
-        <a href="home.html" class="flex items-center text-brand-900 group">
-          <svg class="w-8 h-8 mr-2 text-brand-900 transition-transform group-hover:scale-105" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M2 7h5v2H2V7zm-1 4h6v2H1v-2zm3 4h4v2H4v-2z" opacity="0.75"/>
-            <path d="M9 5h7c.55 0 1 .45 1 1v2h2.5c.38 0 .73.22.89.55l2 4c.07.14.11.3.11.45V16c0 .55-.45 1-1 1h-1.18c-.41 1.16-1.52 2-2.82 2s-2.41-.84-2.82-2H13.82c-.41 1.16-1.52 2-2.82 2s-2.41-.84-2.82-2H8c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h1zm8.5 4V7H9v8h.18c.41-1.16 1.52-2 2.82-2s2.41.84 2.82 2h1.36c.41-1.16 1.52-2 2.82-2s2.41.84 2.82 2h.5v-2.5l-1.6-3.2A1 1 0 0 0 20 11h-2.5zm-5.5 8c.83 0 1.5-.67 1.5-1.5S12.83 14 12 14s-1.5.67-1.5 1.5.67 1.5 1.5 1.5zm6.5 0c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5-1.5.67-1.5 1.5.67 1.5 1.5 1.5z"/>
-          </svg>
-          <div class="leading-none">
-            <span class="text-xs font-black tracking-widest text-brand-900 uppercase">CPE 3104 | GROUP 5</span>
-            <span class="block text-[10px] text-slate-500 font-medium">Final Course Project</span>
-          </div>
-        </a>
-      </div>
+  <div id="navbar-placeholder"></div>
 
-      <!-- Center Navbar Links -->
-      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-        <a href="home.html" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-brand-900 bg-brand-50 border border-brand-200 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Return Home
-        </a>
-        <a href="plan_route.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-          Plan Route
-        </a>
-        <button onclick="openSavedRoutesModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-          Saved Routes
-        </button>
-        <a href="about.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          About
-        </a>
-      </nav>
-
-      <!-- Authors Badge (Ayap | Lastimozo | Racelis) -->
-      <div class="flex items-center space-x-2">
-        <div class="skewed-tag bg-brand-900 text-white px-3.5 py-1.5 rounded shadow-sm hover:bg-brand-800 transition-colors">
-          <span class="text-xs font-bold tracking-wider uppercase">AYAP | LASTIMOZO | RACELIS</span>
-        </div>
-      </div>
-
-    </div>
-  </header>
-
-  <!-- ================= HERO & REDESIGNED MAIN PORTAL ================= -->
+  <!-- ── MAIN ── -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col justify-center">
-    
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      
-      <!-- Left Column: Branding, Introduction & System Overview -->
+
+      <!-- Left: Branding & intro -->
       <div class="lg:col-span-6 space-y-6">
-        
+
         <div class="inline-flex items-center gap-2 bg-brand-50 border border-brand-200 px-3.5 py-1.5 rounded-full">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span class="text-xs font-bold text-brand-900 tracking-wide uppercase">CPE 411 / CPE 3104 DSA Project</span>
         </div>
 
-        <div class="space-y-2">
-          <!-- Colleague's Logo image and Title combination -->
-          <div class="flex items-center gap-4">
-            <img src="Logo.PNG" alt="KargoGraph Logo" class="h-20 w-auto object-contain drop-shadow-sm rounded-lg" onerror="this.style.display='none'">
-            <div>
-              <h1 class="brand-title text-4xl sm:text-5xl font-black text-brand-900 tracking-tight leading-none uppercase">
-                KARGO<span class="text-sky-600">GRAPH</span>
-              </h1>
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-1">
-                Fuel-Efficient Logistics Route Optimizer
-              </p>
-            </div>
+        <div class="flex items-center gap-4">
+          <img src="Logo.PNG" alt="KargoGraph Logo" class="h-20 w-auto object-contain drop-shadow-sm rounded-lg" onerror="this.style.display='none'">
+          <div>
+            <h1 class="brand-title text-4xl sm:text-5xl font-black text-brand-900 tracking-tight leading-none uppercase">
+              KARGO<span class="text-sky-600">GRAPH</span>
+            </h1>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-1">
+              Fuel-Efficient Logistics Route Optimizer
+            </p>
           </div>
         </div>
 
         <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-          Welcome to the official logistics network dashboard. KargoGraph leverages 
-          <strong>Dijkstra's Shortest Path Algorithm</strong> on weighted adjacency graphs to calculate optimal delivery routes, 
-          minimize total fuel consumption, and reduce operational transit costs across regional distribution hubs.
+          Welcome to the official logistics network dashboard. KargoGraph leverages
+          <strong>Dijkstra's Shortest Path Algorithm</strong> on weighted adjacency graphs to
+          calculate optimal delivery routes, minimise total fuel consumption, and reduce
+          operational transit costs across regional distribution hubs.
         </p>
 
-        <!-- Feature Metric Badges -->
-        <div class="grid grid-cols-3 gap-3 pt-2">
+        <!-- Metric badges -->
+        <div class="grid grid-cols-3 gap-3 pt-1">
           <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-center">
             <span class="block text-xl font-black text-brand-900">0.12 L/km</span>
             <span class="text-[11px] font-medium text-slate-500">Fuel Model</span>
           </div>
           <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-center">
-            <span class="block text-xl font-black text-sky-600">O((V+E)logV)</span>
+            <span class="block text-lg font-black text-sky-600">O((V+E)logV)</span>
             <span class="text-[11px] font-medium text-slate-500">Min-Heap Dijkstra</span>
           </div>
           <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-center">
@@ -240,206 +144,113 @@
           </div>
         </div>
 
-        <!-- Quick Hint Banner -->
-        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3">
-          <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <p class="text-xs text-blue-900 leading-normal">
-            <strong>Interactive Menu Guide:</strong> Hover your cursor over the menu items on the right to experience the responsive animated movement and glowing trail.
-          </p>
-        </div>
-
       </div>
 
-      <!-- Right Column: Colleague's Menu with Movement and Requested Links -->
+      <!-- Right: Animated portal menu -->
       <div class="lg:col-span-6 flex flex-col justify-center">
-        
         <div class="bg-white/80 backdrop-blur-sm p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-lg">
-          <div class="mb-5 flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h2 class="text-xs font-black tracking-widest text-slate-400 uppercase">Navigation Portal</h2>
-              <h3 class="text-lg font-extrabold text-brand-900">Select an Operation</h3>
-            </div>
-            <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-semibold">
-              4 Actions
-            </span>
+
+          <div class="mb-5 border-b border-slate-100 pb-3">
+            <h2 class="text-xs font-black tracking-widest text-slate-400 uppercase">Navigation Portal</h2>
+            <h3 class="text-lg font-extrabold text-brand-900">Select an Operation</h3>
           </div>
 
-          <!-- THE ANIMATED MENU WITH HOVER MOVEMENT -->
+          <!-- THE ANIMATED MENU -->
           <ul class="animated-nav-menu">
-            
-            <!-- 1. Plan Route -->
+
+            <!-- Plan a Route -->
             <li class="nav-item-animated">
               <a href="plan_route.html" class="nav-link-content group">
                 <div class="flex items-center space-x-3.5">
                   <div class="w-10 h-10 rounded-lg bg-sky-500/20 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
-                    </svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                   </div>
                   <div>
-                    <span class="block text-base font-bold tracking-wide font-worksans text-white">Plan Route</span>
-                    <span class="text-xs text-sky-200 font-normal">Calculate shortest path & fuel metrics on map</span>
+                    <span class="block text-base font-bold font-worksans text-white">Plan a Route</span>
+                    <span class="text-xs text-sky-200">Calculate shortest path &amp; fuel metrics</span>
                   </div>
                 </div>
-                <svg class="w-5 h-5 text-sky-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                </svg>
+                <svg class="w-5 h-5 text-sky-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
               </a>
             </li>
 
-            <!-- 2. Saved Routes -->
+            <!-- Saved Routes -->
             <li class="nav-item-animated">
-              <a href="#saved-routes" onclick="openSavedRoutesModal(event)" class="nav-link-content group">
+              <a href="saved_routes.html" class="nav-link-content group">
                 <div class="flex items-center space-x-3.5">
                   <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
-                    </svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
                   </div>
                   <div>
-                    <span class="block text-base font-bold tracking-wide font-worksans text-white">Saved Routes</span>
-                    <span class="text-xs text-emerald-200 font-normal">View bookmarked & cached delivery routes</span>
+                    <span class="block text-base font-bold font-worksans text-white">Saved Routes</span>
+                    <span class="text-xs text-emerald-200">View your bookmarked delivery routes</span>
                   </div>
                 </div>
-                <svg class="w-5 h-5 text-emerald-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                </svg>
+                <svg class="w-5 h-5 text-emerald-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
               </a>
             </li>
 
-            <!-- 3. About -->
+            <!-- About -->
             <li class="nav-item-animated">
               <a href="about.html" class="nav-link-content group">
                 <div class="flex items-center space-x-3.5">
                   <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   </div>
                   <div>
-                    <span class="block text-base font-bold tracking-wide font-worksans text-white">About</span>
-                    <span class="text-xs text-amber-200 font-normal">Project documentation, group members & DSA specs</span>
+                    <span class="block text-base font-bold font-worksans text-white">About</span>
+                    <span class="text-xs text-amber-200">Project documentation &amp; DSA specs</span>
                   </div>
                 </div>
-                <svg class="w-5 h-5 text-amber-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                </svg>
+                <svg class="w-5 h-5 text-amber-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
               </a>
             </li>
 
-            <!-- 4. Return Home -->
-            <li class="nav-item-animated">
-              <a href="home.html" class="nav-link-content group">
+            <!-- Account / Log In -->
+            <li class="nav-item-animated" id="home-account-item">
+              <a href="account.html" class="nav-link-content group">
                 <div class="flex items-center space-x-3.5">
                   <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                    </svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0M19 21a9 9 0 10-18 0"/></svg>
                   </div>
                   <div>
-                    <span class="block text-base font-bold tracking-wide font-worksans text-white">Return Home</span>
-                    <span class="text-xs text-indigo-200 font-normal">Refresh current portal view</span>
+                    <span class="block text-base font-bold font-worksans text-white" id="home-account-label">Log In</span>
+                    <span class="text-xs text-indigo-200" id="home-account-sub">Sign in to save routes</span>
                   </div>
                 </div>
-                <svg class="w-5 h-5 text-indigo-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                </svg>
+                <svg class="w-5 h-5 text-indigo-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
               </a>
             </li>
 
           </ul>
 
-          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Powered by Dijkstra's Algorithm</span>
-            <span class="font-bold text-brand-900">v2.0 UI Suite</span>
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 text-center">
+            Powered by Dijkstra's Algorithm &mdash; Group 5, CPE 3104
           </div>
 
         </div>
-
       </div>
 
     </div>
-
   </main>
 
-  <!-- ================= SAVED ROUTES CONCEPT MODAL ================= -->
-  <div id="saved-routes-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 transform transition-all animate-in fade-in zoom-in duration-200">
-      
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-brand-900">Saved Routes Archive</h3>
-            <p class="text-xs text-slate-500">Local Cache & Quick Reload</p>
-          </div>
-        </div>
-        <button onclick="closeSavedRoutesModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <p class="text-xs text-slate-600 leading-relaxed mb-3">
-            In KargoGraph, routes can be saved directly in your browser's <code>localStorage</code> or exported without requiring a database or login system.
-          </p>
-          <div class="space-y-2 text-xs">
-            <div class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span class="font-bold text-slate-700">Central Hub &rarr; Port Terminal</span>
-              </div>
-              <span class="text-slate-500 font-semibold">18.4 km | 2.21 L</span>
-            </div>
-            <div class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-200">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                <span class="font-bold text-slate-700">Depot North &rarr; Logistics Bay</span>
-              </div>
-              <span class="text-slate-500 font-semibold">12.1 km | 1.45 L</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button onclick="closeSavedRoutesModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
-            Close
-          </button>
-          <a href="plan_route.html" class="px-4 py-2 text-xs font-bold text-white bg-brand-900 hover:bg-brand-800 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
-            Open Plan Route &rarr;
-          </a>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ================= FOOTER ================= -->
+  <!-- ── FOOTER ── -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
     <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-      <p>&copy; 2026 KargoGraph | Group 5: Ayap, Lastimozo, Racelis | CPE 3104 Data Structures & Algorithms</p>
+      &copy; 2026 KargoGraph | Group 5: Ayap, Lastimozo, Racelis | CPE 3104 Data Structures &amp; Algorithms
     </div>
   </footer>
 
+  <script src="auth.js"></script>
   <script>
-    function openSavedRoutesModal(e) {
-      if (e) e.preventDefault();
-      document.getElementById('saved-routes-modal').classList.remove('hidden');
-    }
+    injectNavbar("home");
 
-    function closeSavedRoutesModal() {
-      document.getElementById('saved-routes-modal').classList.add('hidden');
+    // Update account menu item based on login state
+    const sess = KGAuth.session();
+    if (sess) {
+      document.getElementById("home-account-label").textContent = sess.username;
+      document.getElementById("home-account-sub").textContent   = "View or manage your account";
     }
-
-    window.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeSavedRoutesModal();
-    });
   </script>
-
 </body>
 </html>

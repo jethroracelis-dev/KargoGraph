@@ -24,7 +24,7 @@ def add_location(node_id: int, place: str, x_loc: float = None, y_loc: float = N
     node_kwargs = {"label": place}
     if USE_COORDINATES and x_loc is not None and y_loc is not None:
         node_kwargs["x"] = x_loc * 100
-        node_kwargs["y"] = y_loc * -100
+        node_kwargs["y"] = y_loc * 100
     graph.add_node(node_id, **node_kwargs)
 
 def add_road(node_a, node_b, distance, length: float = None):
@@ -187,7 +187,7 @@ def get_graph_dict():
     for node_id, info in locations_meta.items():
         node_entry = {
             "id": node_id,
-            "label": f"Stop {info['place']}",
+            "label": f"{info['place']}",
             "place": info["place"],
             "orig_x": info["x"],
             "orig_y": info["y"],

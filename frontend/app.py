@@ -73,26 +73,18 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
             self.send_error(404, "Homepage not found.")
             return
 
-        if path == "/plan_route.html":
-            plan_file = FRONTEND_DIR / "plan_route.html"
-            if plan_file.exists():
-                self._serve_static_file(plan_file)
+        # Serve any known frontend HTML or JS file directly
+        FRONTEND_PAGES = {
+            "/plan_route.html", "/about.html",
+            "/saved_routes.html", "/account.html",
+            "/auth.js",
+        }
+        if path in FRONTEND_PAGES:
+            f = FRONTEND_DIR / path.lstrip("/")
+            if f.exists():
+                self._serve_static_file(f)
                 return
-            self.send_error(404, "frontend/plan_route.html not found.")
-            return
-
-        if path == "/about.html":
-            about_file = FRONTEND_DIR / "about.html"
-            if about_file.exists():
-                self._serve_static_file(about_file)
-                return
-            self.send_error(404, "frontend/about.html not found.")
-            return
-
-        # Check direct assets in frontend directory
-        direct_frontend_asset = FRONTEND_DIR / path.lstrip("/")
-        if direct_frontend_asset.exists() and direct_frontend_asset.is_file():
-            self._serve_static_file(direct_frontend_asset)
+            self.send_error(404, f"{path} not found.")
             return
 
         # Route 2: API - Get Graph Structure
@@ -213,7 +205,7 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
                 "total_distance": None,
                 "path": [],
                 "hops": [],
-                "message": f"No accessible route found between Stop {start_id} and Stop {dest_id}."
+                "message": f"No accessible route found between {start_id} and {dest_id}."
             }
 
         # Build detailed step-by-step hops
@@ -222,7 +214,7 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         for i in range(len(path)):
             curr_id = path[i]
             curr_info = locations_meta.get(curr_id, {})
-            curr_name = curr_info.get("place", f"Stop {curr_id}")
+            curr_name = curr_info.get("place", str(curr_id))
 
             leg_dist = 0.0
             if i > 0:
@@ -237,7 +229,7 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
             hops.append({
                 "step": i + 1,
                 "node_id": curr_id,
-                "place_name": f"Stop {curr_name}",
+                "place_name": str(curr_name),
                 "leg_distance": leg_dist,
                 "cumulative_distance": round(cumulative, 2)
             })
@@ -253,9 +245,9 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
             "success": True,
             "reachable": True,
             "start": start_id,
-            "start_name": f"Stop {start_name}",
+            "start_name": str(start_name),
             "destination": dest_id,
-            "destination_name": f"Stop {dest_name}",
+            "destination_name": str(dest_name),
             "total_distance": round(total_distance, 2),
             "path": path,
             "hops": hops,
