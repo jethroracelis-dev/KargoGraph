@@ -6,22 +6,33 @@ from pyvis.network import Network
 
 
 # -----------------------
+# CONFIGURATION
+# -----------------------
+
+# Temporarily ignore x/y coordinates when displaying the graph; set to True to restore later.
+USE_COORDINATES = False
+EDGE_LENGTH_SCALE = 100
+
+
+# -----------------------
 # HELPER FUNCTIONS: GRAPH
 # -----------------------
 
 # Helper functions validate user input before passing it to Pyvis
-def add_location(node_id:int, place:str, x_loc:float = None, y_loc:float = None):
-    """Adds a new location on the map as a node on the graph. def add_location(id:int, place:str, x_loc:float = None, y_loc:float = None):"""
-    graph.add_node(
-        node_id,
-        label = place,
-        x = x_loc / 1000,
-        y = y_loc / -1000,
-    )
+def add_location(node_id: int, place: str, x_loc: float = None, y_loc: float = None):
+    """Adds a new location on the map as a node on the graph."""
+    node_kwargs = {"label": place}
+    if USE_COORDINATES and x_loc is not None and y_loc is not None:
+        node_kwargs["x"] = x_loc * 100
+        node_kwargs["y"] = y_loc * -100
+    graph.add_node(node_id, **node_kwargs)
 
-def add_road(node_a, node_b, distance):
-    """Denotes the distance between two locations as an edge"""    
-    graph.add_edge(node_a, node_b, label=str(distance))
+def add_road(node_a, node_b, distance, length: float = None):
+    """Denotes the directed distance between two locations as an edge."""
+    edge_kwargs = {"label": str(distance)}
+    if length is not None:
+        edge_kwargs["length"] = length
+    graph.add_edge(node_a, node_b, **edge_kwargs)
 
 def remove_location():
     pass
@@ -36,10 +47,9 @@ def remove_road():
 adj_list = {}
 locations_meta = {}
 
-def register_undirected_edge(node_a: int, node_b: int, distance: float):
-    """Stores both directions in adj_list for shortest-path search."""
+def register_directed_edge(node_a: int, node_b: int, distance: float):
+    """Stores a single directed edge (node_a -> node_b) in adj_list for shortest-path search."""
     adj_list.setdefault(node_a, []).append((node_b, distance))
-    adj_list.setdefault(node_b, []).append((node_a, distance))
 
 def dijkstra(start_id: int, end_id: int):
     """
@@ -73,7 +83,7 @@ def dijkstra(start_id: int, end_id: int):
             break
 
         for neighbor_id, weight in adj_list.get(current_node, []):
-            if neighbor_id in visited:
+            if neighbor_id in visited or neighbor_id not in min_dist:
                 continue
 
             new_dist = current_dist + weight
@@ -100,24 +110,49 @@ def dijkstra(start_id: int, end_id: int):
 # INITIALIZATION & DATA LOADING
 # =========
 
-# Initialize the graph
-graph = Network(height="750px", width="100%", bgcolor="#222222", font_color="white")
-graph.barnes_hut()
+# Initialize the directed graph
+graph = Network(height="750px", width="100%", bgcolor="#222222", font_color="white", directed=True)
+graph.barnes_hut(overlap=0.5)
 
-# Find test_data.json robustly relative to this file or current working directory
+# Find locations.json robustly relative to this file or current working directory
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-_DATA_FILE = _DATA_DIR / "test_data.json"
+_DATA_FILE = _DATA_DIR / "locations.json"
 if not _DATA_FILE.exists():
-    _DATA_FILE = Path("./data/test_data.json")
+    _DATA_FILE = Path("./data/locations.json")
+
+def _build_directed_edges_with_lengths():
+    """Builds directed edges from locations_meta, computing shorter pair distances for display length."""
+    directed_edges = []
+    pair_min_dist = {}
+
+    for node_a, info in locations_meta.items():
+        for neighbor in info["neighbors"]:
+            node_b = int(neighbor[0])
+            if node_b not in locations_meta:
+                continue
+            dist = float(neighbor[1])
+            directed_edges.append((node_a, node_b, dist))
+            pair_key = tuple(sorted((node_a, node_b)))
+            if pair_key not in pair_min_dist or dist < pair_min_dist[pair_key]:
+                pair_min_dist[pair_key] = dist
+
+    return [
+        (node_a, node_b, dist, pair_min_dist[tuple(sorted((node_a, node_b)))])
+        for node_a, node_b, dist in directed_edges
+    ]
 
 def load_graph_data(file_path=None):
-    """Loads graph nodes and undirected edges from test_data.json into memory."""
+    """Loads graph nodes and directed edges from locations.json into memory."""
     target_path = Path(file_path) if file_path else _DATA_FILE
     with open(target_path, "r", encoding="utf-8") as file:
         raw_data = json.load(file)
 
     adj_list.clear()
     locations_meta.clear()
+    graph.nodes.clear()
+    graph.edges.clear()
+    graph.node_ids.clear()
+    graph.node_map.clear()
 
     # Step 1: Add all locations
     for key, value in raw_data.items():
@@ -132,61 +167,53 @@ def load_graph_data(file_path=None):
             "y": y_coord,
             "neighbors": value.get("neighbors", [])
         }
+        adj_list[node_id] = []
         add_location(node_id, place_name, x_coord, y_coord)
 
-    # Step 2: Register roads and undirected edges
-    added_edges = set()
-    for key, value in raw_data.items():
-        node_a = int(key)
-        for neighbor in value.get("neighbors", []):
-            node_b = int(neighbor[0])
-            dist = float(neighbor[1])
-            edge_key = tuple(sorted((node_a, node_b)))
-            if edge_key not in added_edges:
-                add_road(node_a, node_b, dist)
-                added_edges.add(edge_key)
-            register_undirected_edge(node_a, node_b, dist)
+    # Step 2: Register directed roads and edges (display length uses shorter distance between endpoints)
+    for node_a, node_b, dist, shorter_dist in _build_directed_edges_with_lengths():
+        add_road(node_a, node_b, dist, length=round(shorter_dist * EDGE_LENGTH_SCALE, 2))
+        register_directed_edge(node_a, node_b, dist)
 
+    graph.toggle_physics(not USE_COORDINATES)
     return raw_data
 
 # Populate data when module is loaded
 data = load_graph_data()
 
 def get_graph_dict():
-    """Returns nodes and edges formatted for frontend consumption."""
+    """Returns nodes and directed edges formatted for frontend consumption."""
     nodes = []
     for node_id, info in locations_meta.items():
-        nodes.append({
+        node_entry = {
             "id": node_id,
             "label": f"Stop {info['place']}",
             "place": info["place"],
-            "x": info["x"] * 100,
-            "y": info["y"] * -100,
             "orig_x": info["x"],
             "orig_y": info["y"],
             "neighbors": info["neighbors"]
-        })
+        }
+        if USE_COORDINATES and info["x"] is not None and info["y"] is not None:
+            node_entry["x"] = info["x"] * 100
+            node_entry["y"] = info["y"] * -100
+        nodes.append(node_entry)
 
     edges = []
-    seen = set()
-    for node_id, info in locations_meta.items():
-        for neighbor in info["neighbors"]:
-            nbr_id = int(neighbor[0])
-            dist = float(neighbor[1])
-            edge_key = tuple(sorted((node_id, nbr_id)))
-            if edge_key not in seen:
-                seen.add(edge_key)
-                edges.append({
-                    "from": node_id,
-                    "to": nbr_id,
-                    "distance": dist,
-                    "label": f"{dist} km"
-                })
+    for node_id, nbr_id, dist, shorter_dist in _build_directed_edges_with_lengths():
+        edges.append({
+            "from": node_id,
+            "to": nbr_id,
+            "distance": dist,
+            "shorter_distance": shorter_dist,
+            "length": round(shorter_dist * EDGE_LENGTH_SCALE, 2),
+            "label": f"{dist} km"
+        })
 
     return {
         "nodes": nodes,
         "edges": edges,
-        "locations": locations_meta
+        "locations": locations_meta,
+        "use_coordinates": USE_COORDINATES
     }
 
 if __name__ == "__main__":
@@ -195,9 +222,9 @@ if __name__ == "__main__":
 
     # Generate and save the interactive HTML file
     # notebook=False tells Pyvis you are running this as a regular Python script, not in a Jupyter Notebook
-    graph.toggle_physics(False)
+    graph.toggle_physics(not USE_COORDINATES)
     graph.show("kargograph_map.html", notebook=False)
     print("Graph exported to kargograph_map.html! Open this file in your web browser.")
 
     total_km, route = dijkstra(1, 9)
-    print(f"Shortest distance: {total_km} km | Path: {route}")
+    print(f"Shortest distance: {round(total_km, 2)} km | Path: {route}")

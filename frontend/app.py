@@ -60,20 +60,40 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        # Route 1: Serve Main UI
-        if path in ("/", "/index.html"):
-            index_file = FRONTEND_DIR / "index.html"
-            if index_file.exists():
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                content = index_file.read_bytes()
-                self.send_header("Content-Length", str(len(content)))
-                self.end_headers()
-                self.wfile.write(content)
+        # Route 1: Serve Main UI Pages
+        if path in ("/", "/home.html", "/index.html"):
+            home_file = FRONTEND_DIR / "home.html"
+            if home_file.exists():
+                self._serve_static_file(home_file)
                 return
-            else:
-                self.send_error(404, "frontend/index.html not found.")
+            fallback_file = FRONTEND_DIR / "plan_route.html"
+            if fallback_file.exists():
+                self._serve_static_file(fallback_file)
                 return
+            self.send_error(404, "Homepage not found.")
+            return
+
+        if path == "/plan_route.html":
+            plan_file = FRONTEND_DIR / "plan_route.html"
+            if plan_file.exists():
+                self._serve_static_file(plan_file)
+                return
+            self.send_error(404, "frontend/plan_route.html not found.")
+            return
+
+        if path == "/about.html":
+            about_file = FRONTEND_DIR / "about.html"
+            if about_file.exists():
+                self._serve_static_file(about_file)
+                return
+            self.send_error(404, "frontend/about.html not found.")
+            return
+
+        # Check direct assets in frontend directory
+        direct_frontend_asset = FRONTEND_DIR / path.lstrip("/")
+        if direct_frontend_asset.exists() and direct_frontend_asset.is_file():
+            self._serve_static_file(direct_frontend_asset)
+            return
 
         # Route 2: API - Get Graph Structure
         if path == "/api/graph":

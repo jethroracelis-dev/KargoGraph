@@ -145,15 +145,15 @@
 
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-brand-900 selection:text-white">
 
-  <!-- ================= TOP HEADER BAR ================= -->
+  <!-- ================= TOP HEADER BAR & NAVBAR ================= -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       
       <!-- Group & Course Info -->
       <div class="flex items-center space-x-3">
         <!-- Delivery Truck Vector Icon with Speed Lines -->
-        <div class="flex items-center text-brand-900">
-          <svg class="w-8 h-8 mr-2 text-brand-900" viewBox="0 0 24 24" fill="currentColor">
+        <a href="home.html" class="flex items-center text-brand-900 group">
+          <svg class="w-8 h-8 mr-2 text-brand-900 transition-transform group-hover:scale-105" viewBox="0 0 24 24" fill="currentColor">
             <!-- Speed Motion Trails -->
             <path d="M2 7h5v2H2V7zm-1 4h6v2H1v-2zm3 4h4v2H4v-2z" opacity="0.75"/>
             <!-- Truck Cab & Cargo -->
@@ -163,18 +163,28 @@
             <span class="text-xs font-black tracking-widest text-brand-900 uppercase">CPE 3104 | GROUP 5</span>
             <span class="block text-[10px] text-slate-500 font-medium">Final Course Project</span>
           </div>
-        </div>
+        </a>
       </div>
 
-      <!-- Center Logo / Brand -->
-      <div class="hidden md:flex items-center space-x-2">
-        <h1 class="brand-title text-2xl font-black tracking-tight text-brand-900 uppercase">
-          KARGO<span class="text-sky-600 ml-0.5">GRAPH</span>
-        </h1>
-        <span class="text-xs bg-brand-50 text-brand-900 border border-brand-200 px-2.5 py-0.5 rounded-full font-semibold">
-          DSA Route Optimizer
-        </span>
-      </div>
+      <!-- Center Navbar Links -->
+      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <a href="home.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Return Home
+        </a>
+        <a href="plan_route.html" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-brand-900 bg-brand-50 border border-brand-200 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          Plan Route
+        </a>
+        <a href="home.html#saved-routes" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          Saved Routes
+        </a>
+        <a href="about.html" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-900 hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          About
+        </a>
+      </nav>
 
       <!-- Authors Badge (Ayap | Lastimozo | Racelis) -->
       <div class="flex items-center space-x-2">
@@ -297,7 +307,7 @@
               Fuel-Efficient Logistics Route Planner
             </p>
             <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-              Find the most fuel-efficient route between logistics hubs using Dijkstra’s Shortest Path Algorithm on undirected weighted graphs.
+              Find the most fuel-efficient route between logistics hubs using Dijkstra’s Shortest Path Algorithm on directed weighted graphs.
             </p>
           </div>
         </div>
@@ -533,7 +543,8 @@
     let selectedDest = null;
     let currentSelectMode = 'start'; // 'start' or 'dest'
     let currentRoutePath = [];
-    let physicsEnabled = false;
+    let useCoordinates = false; // Controlled by backend use_coordinates flag
+    let physicsEnabled = true;
     let labelsVisible = true; // Display labels state (default ON)
 
     // Tom Select Instances
@@ -591,6 +602,7 @@
           if (data && data.locations && Object.keys(data.locations).length > 0) {
             graphData = data;
             rawLocations = data.locations;
+            useCoordinates = data.use_coordinates !== undefined ? Boolean(data.use_coordinates) : true;
             renderVisNetwork(data.nodes, data.edges);
             return;
           }
@@ -605,9 +617,10 @@
 
     function parseFallbackData() {
       const nodes = [];
-      const edges = [];
-      const seenEdges = new Set();
+      const rawDirected = [];
+      const pairMinDist = {};
       rawLocations = {};
+      useCoordinates = true;
 
       for (const [key, val] of Object.entries(FALLBACK_DATA)) {
         const id = parseInt(key);
@@ -636,62 +649,83 @@
 
         for (const nbr of val.neighbors) {
           const nbrId = nbr[0];
-          const dist = nbr[1];
-          const edgeKey = [Math.min(id, nbrId), Math.max(id, nbrId)].join('-');
-          if (!seenEdges.has(edgeKey)) {
-            seenEdges.add(edgeKey);
-            edges.push({
-              from: id,
-              to: nbrId,
-              distance: dist,
-              label: `${dist} km`
-            });
+          const dist = Number(nbr[1]);
+          rawDirected.push({ from: id, to: nbrId, distance: dist });
+          const pairKey = [Math.min(id, nbrId), Math.max(id, nbrId)].join('-');
+          if (pairMinDist[pairKey] === undefined || dist < pairMinDist[pairKey]) {
+            pairMinDist[pairKey] = dist;
           }
         }
       }
 
-      graphData = { nodes, edges, locations: rawLocations };
+      const edges = rawDirected.map(e => {
+        const pairKey = [Math.min(e.from, e.to), Math.max(e.from, e.to)].join('-');
+        const shorterDist = pairMinDist[pairKey];
+        return {
+          from: e.from,
+          to: e.to,
+          distance: e.distance,
+          shorter_distance: shorterDist,
+          length: shorterDist * 100,
+          label: `${e.distance} km`
+        };
+      });
+
+      graphData = { nodes, edges, locations: rawLocations, use_coordinates: useCoordinates };
       renderVisNetwork(nodes, edges);
     }
 
     function renderVisNetwork(nodesArray, edgesArray) {
       const container = document.getElementById('network-canvas');
 
+      physicsEnabled = !useCoordinates;
+      syncPhysicsButtonUI();
+
       // Update location count badge
       const badge = document.getElementById('locations-count-badge');
       if (badge) badge.textContent = `${nodesArray.length} Locations`;
 
-      const formattedNodes = nodesArray.map(n => ({
-        id: n.id,
-        label: labelsVisible ? `Stop ${n.place || n.id}` : '',
-        title: `Stop ${n.place || n.id} (Node ${n.id})\nCoordinates: (${n.orig_x}, ${n.orig_y})\nNeighbors: ${(n.neighbors || []).length} roads`,
-        x: n.x,
-        y: n.y,
-        shape: 'dot',
-        size: 26,
-        font: {
-          color: '#ffffff',
-          face: 'Inter, sans-serif',
-          size: 13,
-          strokeWidth: 3,
-          strokeColor: '#0c2340',
-          vadjust: 0
-        },
-        color: getNodeColor(n.id)
-      }));
+      const formattedNodes = nodesArray.map(n => {
+        const coordNote = useCoordinates ? `(${n.orig_x}, ${n.orig_y})` : `Temporarily ignored (${n.orig_x}, ${n.orig_y})`;
+        const nodeObj = {
+          id: n.id,
+          label: labelsVisible ? `Stop ${n.place || n.id}` : '',
+          title: `Stop ${n.place || n.id} (Node ${n.id})\nCoordinates: ${coordNote}\nNeighbors: ${(n.neighbors || []).length} roads`,
+          shape: 'dot',
+          size: 26,
+          font: {
+            color: '#ffffff',
+            face: 'Inter, sans-serif',
+            size: 13,
+            strokeWidth: 3,
+            strokeColor: '#0c2340',
+            vadjust: 0
+          },
+          color: getNodeColor(n.id)
+        };
+        if (useCoordinates && n.x !== undefined && n.x !== null && n.y !== undefined && n.y !== null) {
+          nodeObj.x = n.x;
+          nodeObj.y = n.y;
+        }
+        return nodeObj;
+      });
+
+      const directedEdgeSet = new Set(edgesArray.map(e => `${e.from}-${e.to}`));
 
       edgeDistances = {};
       const formattedEdges = edgesArray.map(e => {
         const edgeId = `e-${e.from}-${e.to}`;
         const distVal = (e.distance !== undefined && e.distance !== null) ? Number(e.distance) : (e.label ? parseFloat(e.label) : 0);
+        const hasReverse = directedEdgeSet.has(`${e.to}-${e.from}`);
         edgeDistances[edgeId] = distVal;
-        return {
+        const edgeObj = {
           id: edgeId,
           from: e.from,
           to: e.to,
+          arrows: 'to',
           distance: distVal,
           label: labelsVisible ? `${distVal} km` : '',
-          title: `Distance: ${distVal} km`,
+          title: `Route: Node ${e.from} -> Node ${e.to}\nDistance: ${distVal} km`,
           font: {
             color: '#334155',
             size: labelsVisible ? 11 : 0,
@@ -701,8 +735,14 @@
           },
           color: { color: COLORS.defaultEdge.color, highlight: COLORS.defaultEdge.highlight },
           width: 2,
-          smooth: { enabled: true, type: 'continuous', roundness: 0.1 }
+          smooth: hasReverse
+            ? { enabled: true, type: 'curvedCW', roundness: 0.15 }
+            : { enabled: true, type: 'continuous', roundness: 0.08 }
         };
+        if (e.length !== undefined && e.length !== null) {
+          edgeObj.length = Number(e.length);
+        }
+        return edgeObj;
       });
 
       visNodes = new vis.DataSet(formattedNodes);
@@ -710,7 +750,18 @@
 
       const options = {
         physics: {
-          enabled: false
+          enabled: physicsEnabled,
+          barnesHut: {
+            gravitationalConstant: -2500,
+            centralGravity: 0.25,
+            springConstant: 0.04,
+            damping: 0.12,
+            avoidOverlap: 0.8
+          },
+          stabilization: {
+            enabled: true,
+            iterations: 300
+          }
         },
         interaction: {
           hover: true,
@@ -731,10 +782,15 @@
         }
       });
 
-      // Fit map cleanly after initial render
+      // Fit map cleanly after initial render and physics stabilization
       network.once('afterDrawing', function() {
         setTimeout(() => fitNetwork(false), 80);
       });
+      if (physicsEnabled) {
+        network.once('stabilized', function() {
+          fitNetwork(false);
+        });
+      }
     }
 
     // Initialize Tom Select searchable comboboxes
@@ -1048,20 +1104,20 @@
       }
       visNodes.update(nodeUpdates);
 
-      // Build path edge set
+      // Build directed path edge set
       const pathEdgeKeys = new Set();
       if (currentRoutePath.length > 1) {
         for (let i = 0; i < currentRoutePath.length - 1; i++) {
           const a = currentRoutePath[i];
           const b = currentRoutePath[i + 1];
-          pathEdgeKeys.add(`${Math.min(a, b)}-${Math.max(a, b)}`);
+          pathEdgeKeys.add(`${a}-${b}`);
         }
       }
 
       // Update edge highlights
       const edgeUpdates = [];
       visEdges.forEach(edge => {
-        const key = `${Math.min(edge.from, edge.to)}-${Math.max(edge.from, edge.to)}`;
+        const key = `${edge.from}-${edge.to}`;
         const isPathEdge = pathEdgeKeys.has(key);
         const dist = (edge.distance !== undefined && edge.distance !== null) ? edge.distance : (edgeDistances[edge.id] || 0);
 
@@ -1128,6 +1184,7 @@
         const u = parseInt(idStr);
         adj[u] = [];
         for (const [v, w] of info.neighbors) {
+          if (!(v in rawLocations)) continue;
           adj[u].push([v, w]);
         }
       }
@@ -1338,23 +1395,32 @@
       });
     }
 
-    function togglePhysics() {
-      physicsEnabled = !physicsEnabled;
+    function syncPhysicsButtonUI() {
       const indicator = document.getElementById('physics-indicator');
       const btnText = document.querySelector('#physics-toggle-btn span:last-child');
+      if (!indicator || !btnText) return;
+
+      if (physicsEnabled) {
+        indicator.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+        btnText.textContent = "Physics ON";
+      } else {
+        indicator.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
+        btnText.textContent = useCoordinates ? "Fixed Coords" : "Physics OFF";
+      }
+    }
+
+    function togglePhysics() {
+      physicsEnabled = !physicsEnabled;
+      syncPhysicsButtonUI();
 
       if (network) {
         if (physicsEnabled) {
           network.setOptions({ physics: { enabled: true } });
-          indicator.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
-          btnText.textContent = "Physics ON";
         } else {
           network.setOptions({ physics: { enabled: false } });
-          indicator.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
-          btnText.textContent = "Fixed Coords";
 
-          // Restore exact fixed coordinates from test_data.json
-          if (visNodes) {
+          // Restore exact fixed coordinates from locations.json only when coordinate display is enabled
+          if (useCoordinates && visNodes) {
             const resetPositions = [];
             for (const [idStr, info] of Object.entries(rawLocations)) {
               const id = parseInt(idStr);
