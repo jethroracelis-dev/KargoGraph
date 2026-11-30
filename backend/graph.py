@@ -1,4 +1,4 @@
-import json, math, heapq
+import json, heapq
 from pathlib import Path
 from pyvis.network import Network
 # JSON is a way to store a dictionary into a file
@@ -9,9 +9,8 @@ from pyvis.network import Network
 # CONFIGURATION
 # -----------------------
 
-# Temporarily ignore x/y coordinates when displaying the graph; set to True to restore later.
-USE_COORDINATES = False
-EDGE_LENGTH_SCALE = 100
+EDGE_LENGTH_SCALE = 1000
+DEFAULT_NODE_SIZE = 20
 
 
 # -----------------------
@@ -19,12 +18,13 @@ EDGE_LENGTH_SCALE = 100
 # -----------------------
 
 # Helper functions validate user input before passing it to Pyvis
-def add_location(node_id: int, place: str, x_loc: float = None, y_loc: float = None):
+def add_location(node_id: int, place: str, x_loc: float = None, y_loc: float = None, size: float = DEFAULT_NODE_SIZE):
     """Adds a new location on the map as a node on the graph."""
-    node_kwargs = {"label": place}
-    if USE_COORDINATES and x_loc is not None and y_loc is not None:
+    node_kwargs = {"label": place, "size": size}
+    if x_loc is not None and y_loc is not None:
         node_kwargs["x"] = x_loc * 100
         node_kwargs["y"] = y_loc * 100
+        node_kwargs["fixed"] = True
     graph.add_node(node_id, **node_kwargs)
 
 def add_road(node_a, node_b, distance, length: float = None):
@@ -34,11 +34,94 @@ def add_road(node_a, node_b, distance, length: float = None):
         edge_kwargs["length"] = length
     graph.add_edge(node_a, node_b, **edge_kwargs)
 
-def remove_location():
-    pass
+def remove_location(node_id: int):
+    """Removes a location and bridges its incoming/outgoing roads to preserve connectivity."""
+    if node_id not in adj_list and node_id not in locations_meta:
+        return
 
-def remove_road():
-    pass
+    incoming = []
+    for src_id, neighbors in adj_list.items():
+        if src_id == node_id:
+            continue
+        for nbr_id, dist in neighbors:
+            if nbr_id == node_id:
+                incoming.append((src_id, dist))
+
+    outgoing = [
+        (nbr_id, dist)
+        for nbr_id, dist in adj_list.get(node_id, [])
+        if nbr_id != node_id
+    ]
+
+    for src_id, w_in in incoming:
+        for dst_id, w_out in outgoing:
+            if src_id == dst_id:
+                continue
+            combined_dist = round(w_in + w_out, 6)
+
+            existing_adj = {nbr: d for nbr, d in adj_list.get(src_id, [])}
+            if dst_id not in existing_adj or combined_dist < existing_adj[dst_id]:
+                new_neighbors = [(nbr, d) for nbr, d in adj_list.get(src_id, []) if nbr != dst_id]
+                new_neighbors.append((dst_id, combined_dist))
+                adj_list[src_id] = new_neighbors
+
+            if src_id in locations_meta:
+                best_dist = (
+                    existing_adj[dst_id]
+                    if dst_id in existing_adj and existing_adj[dst_id] <= combined_dist
+                    else combined_dist
+                )
+                meta_neighbors = [
+                    nbr for nbr in locations_meta[src_id]["neighbors"] if int(nbr[0]) != dst_id
+                ]
+                meta_neighbors.append([dst_id, best_dist])
+                locations_meta[src_id]["neighbors"] = meta_neighbors
+
+    for src_id in list(adj_list.keys()):
+        if src_id == node_id:
+            continue
+        adj_list[src_id] = [(nbr, d) for nbr, d in adj_list[src_id] if nbr != node_id]
+    for src_id in list(locations_meta.keys()):
+        if src_id == node_id:
+            continue
+        locations_meta[src_id]["neighbors"] = [
+            nbr for nbr in locations_meta[src_id]["neighbors"] if int(nbr[0]) != node_id
+        ]
+
+    adj_list.pop(node_id, None)
+    locations_meta.pop(node_id, None)
+
+    graph.nodes[:] = [n for n in graph.nodes if n.get("id") != node_id]
+    if node_id in graph.node_ids:
+        graph.node_ids.remove(node_id)
+    graph.node_map.pop(node_id, None)
+    graph.edges.clear()
+    for node_a, node_b, dist, shorter_dist in _build_directed_edges_with_lengths():
+        add_road(node_a, node_b, dist, length=round(shorter_dist * EDGE_LENGTH_SCALE, 2))
+
+def remove_road(node_a: int, node_b: int):
+    """Removes an edge from the adjacency list of both nodes it is associated with."""
+    if node_a in adj_list:
+        adj_list[node_a] = [(nbr, dist) for nbr, dist in adj_list[node_a] if nbr != node_b]
+    if node_b in adj_list:
+        adj_list[node_b] = [(nbr, dist) for nbr, dist in adj_list[node_b] if nbr != node_a]
+
+    if node_a in locations_meta:
+        locations_meta[node_a]["neighbors"] = [
+            nbr for nbr in locations_meta[node_a]["neighbors"] if int(nbr[0]) != node_b
+        ]
+    if node_b in locations_meta:
+        locations_meta[node_b]["neighbors"] = [
+            nbr for nbr in locations_meta[node_b]["neighbors"] if int(nbr[0]) != node_a
+        ]
+
+    graph.edges[:] = [
+        e for e in graph.edges
+        if not (
+            (e.get("from") == node_a and e.get("to") == node_b)
+            or (e.get("from") == node_b and e.get("to") == node_a)
+        )
+    ]
 
 
 
@@ -160,26 +243,28 @@ def load_graph_data(file_path=None):
         place_name = value['place'][0]
         x_coord = value['place'][1]
         y_coord = value['place'][2]
+        node_size = value.get("size", DEFAULT_NODE_SIZE)
         locations_meta[node_id] = {
             "id": node_id,
             "place": place_name,
             "x": x_coord,
             "y": y_coord,
+            "size": node_size,
             "neighbors": value.get("neighbors", [])
         }
         adj_list[node_id] = []
-        add_location(node_id, place_name, x_coord, y_coord)
+        add_location(node_id, place_name, x_coord, y_coord, size=node_size)
 
     # Step 2: Register directed roads and edges (display length uses shorter distance between endpoints)
     for node_a, node_b, dist, shorter_dist in _build_directed_edges_with_lengths():
         add_road(node_a, node_b, dist, length=round(shorter_dist * EDGE_LENGTH_SCALE, 2))
         register_directed_edge(node_a, node_b, dist)
 
-    graph.toggle_physics(not USE_COORDINATES)
+    graph.toggle_physics(False)
     return raw_data
 
 # Populate data when module is loaded
-data = load_graph_data()
+load_graph_data()
 
 def get_graph_dict():
     """Returns nodes and directed edges formatted for frontend consumption."""
@@ -191,9 +276,10 @@ def get_graph_dict():
             "place": info["place"],
             "orig_x": info["x"],
             "orig_y": info["y"],
+            "size": info.get("size", DEFAULT_NODE_SIZE),
             "neighbors": info["neighbors"]
         }
-        if USE_COORDINATES and info["x"] is not None and info["y"] is not None:
+        if info["x"] is not None and info["y"] is not None:
             node_entry["x"] = info["x"] * 100
             node_entry["y"] = info["y"] * -100
         nodes.append(node_entry)
@@ -213,7 +299,7 @@ def get_graph_dict():
         "nodes": nodes,
         "edges": edges,
         "locations": locations_meta,
-        "use_coordinates": USE_COORDINATES
+        "use_coordinates": True
     }
 
 if __name__ == "__main__":
@@ -222,8 +308,257 @@ if __name__ == "__main__":
 
     # Generate and save the interactive HTML file
     # notebook=False tells Pyvis you are running this as a regular Python script, not in a Jupyter Notebook
-    graph.toggle_physics(not USE_COORDINATES)
-    graph.show("kargograph_map.html", notebook=False)
+    
+    graph.set_options("""
+    {
+      "edges": {
+        "arrows": {
+          "to": { "enabled": true, "scaleFactor": 0.5 }
+        },
+        "font": {
+          "size": 12,
+          "color": "white",
+          "strokeWidth": 0
+        }
+      },
+      "nodes": {
+        "font": {
+          "size": 12,
+          "color": "white",
+          "strokeWidth": 0
+        }
+      }
+    }
+    """)
+
+    html = graph.generate_html(notebook=False)
+
+    zoom_script = """
+    <script type="text/javascript">
+    (function () {
+
+        var baseNodeFontSizes = {};
+        var baseNodeSizes = {};
+        var baseEdgeFontSizes = {};
+        var baseArrowScales = {};
+
+        var baseScale = null;
+        var initialized = false;
+        var rafId = null;
+
+        // HOW STRONGLY ELEMENTS SHRINK WHEN ZOOMING IN
+        // 1.0 = constant apparent size
+        // 1.5 = moderate shrinking (recommended)
+        // 2.0 = aggressive shrinking
+        var shrinkPower = 0.5;
+
+        // Limits the apparent size relative to the initial view.
+        var minScreenFactor = 0.2;
+        var maxScreenFactor = 2.0;
+
+
+        // ---------------------------------
+        // CAPTURE ORIGINAL ELEMENT SIZES
+        // ---------------------------------
+
+        function captureBaseSizes() {
+
+            if (initialized) return;
+
+            baseScale = network.getScale();
+
+            nodes.get().forEach(function (n) {
+
+                baseNodeFontSizes[n.id] =
+                    (n.font && typeof n.font.size === "number")
+                        ? n.font.size : 12;
+
+                baseNodeSizes[n.id] =
+                    (typeof n.size === "number")
+                        ? n.size : 25;
+
+            });
+
+            edges.get().forEach(function (e) {
+
+                baseEdgeFontSizes[e.id] =
+                    (e.font && typeof e.font.size === "number")
+                        ? e.font.size : 12;
+
+                var arrowTo = e.arrows && e.arrows.to;
+
+                baseArrowScales[e.id] =
+                    (typeof arrowTo === "object" &&
+                    arrowTo !== null &&
+                    typeof arrowTo.scaleFactor === "number")
+                        ? arrowTo.scaleFactor : 0.5;
+
+            });
+
+            initialized = true;
+
+            console.log("Zoom scaling initialized.");
+            console.log("Initial scale:", baseScale);
+        }
+
+
+        // ---------------------------------
+        // APPLY INVERSE ZOOM SCALING
+        // ---------------------------------
+
+        function applyZoomScaling() {
+
+            rafId = null;
+
+            if (!initialized) {
+                captureBaseSizes();
+            }
+
+            var currentScale = network.getScale();
+
+            if (!currentScale || currentScale <= 0 ||
+                !baseScale || baseScale <= 0) {
+                return;
+            }
+
+            // Compare current zoom with the initial zoom.
+            var relativeZoom = currentScale / baseScale;
+
+            // Calculate the desired apparent size.
+            // Higher zoom = smaller labels and arrowheads.
+            var screenFactor = Math.pow(
+                relativeZoom,
+                1 - shrinkPower
+            );
+
+            // Prevent elements from becoming excessively
+            // large or excessively small.
+            screenFactor = Math.max(
+                minScreenFactor,
+                Math.min(screenFactor, maxScreenFactor)
+            );
+
+            // Compensate for the canvas's own zoom.
+            var multiplier = screenFactor / relativeZoom;
+
+
+            // ---------------------------------
+            // UPDATE NODE LABELS
+            // ---------------------------------
+
+            var nodeUpdates = nodes.getIds().map(function (id) {
+
+                var origNode = nodes.get(id);
+
+                var baseFont = baseNodeFontSizes[id] || 12;
+                var baseSize = baseNodeSizes[id] || 25;
+
+                var existingFont =
+                    (origNode.font && typeof origNode.font === "object")
+                        ? origNode.font : {};
+
+                return {
+                    id: id,
+                    size: baseSize * multiplier,
+
+                    font: Object.assign({}, existingFont, {
+                        color: "white",
+                        size: baseFont * multiplier
+                    })
+                };
+
+            });
+
+
+            // ---------------------------------
+            // UPDATE EDGE LABELS AND ARROWHEADS
+            // ---------------------------------
+
+            var edgeUpdates = edges.getIds().map(function (id) {
+
+                var origEdge = edges.get(id);
+
+                var baseFont = baseEdgeFontSizes[id] || 12;
+                var baseArrow = baseArrowScales[id] || 0.5;
+
+                var existingArrows = origEdge.arrows || {};
+
+                var existingTo =
+                    (typeof existingArrows.to === "object" &&
+                    existingArrows.to !== null)
+                        ? existingArrows.to : {};
+
+                var existingFont =
+                    (origEdge.font && typeof origEdge.font === "object")
+                        ? origEdge.font : {};
+
+                return {
+                    id: id,
+
+                    font: Object.assign({}, existingFont, {
+                        color: "white",
+                        size: baseFont * multiplier
+                    }),
+
+                    arrows: Object.assign({}, existingArrows, {
+
+                        to: Object.assign({}, existingTo, {
+                            enabled: true,
+                            scaleFactor: baseArrow * multiplier
+                        })
+
+                    })
+                };
+
+            });
+
+
+            // Apply the changes.
+            if (nodeUpdates.length > 0) {
+                nodes.update(nodeUpdates);
+            }
+
+            if (edgeUpdates.length > 0) {
+                edges.update(edgeUpdates);
+            }
+
+        }
+
+
+        // ---------------------------------
+        // SCHEDULE UPDATES
+        // ---------------------------------
+
+        function scheduleZoomScaling() {
+
+            if (rafId === null) {
+                rafId = window.requestAnimationFrame(applyZoomScaling);
+            }
+
+        }
+
+
+        // Capture original sizes after initial rendering.
+        network.once("afterDrawing", function () {
+
+            captureBaseSizes();
+            applyZoomScaling();
+
+        });
+
+        // Listen for zoom changes.
+        network.on("zoom", scheduleZoomScaling);
+
+    })();
+    </script>
+    </body>
+    """
+
+    html = html.replace("</body>", zoom_script)
+
+
+    with open("kargograph_map.html", "w", encoding="utf-8") as f:
+        f.write(html)
     print("Graph exported to kargograph_map.html! Open this file in your web browser.")
 
     total_km, route = dijkstra(1, 9)

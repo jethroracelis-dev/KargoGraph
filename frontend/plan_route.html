@@ -499,6 +499,186 @@
     let useCoordinates = true;
     let labelsVisible = true; // Display labels state (default ON)
 
+    // ========================================
+    // INVERSE ZOOM SCALING
+    // ========================================
+
+    // Higher values make labels and arrowheads shrink more
+    // when zooming in.
+    const ZOOM_SHRINK_POWER = 0.5;
+
+    // Prevent labels and arrows from becoming excessively small or large.
+    const MIN_SCREEN_FACTOR = 0.2;
+    const MAX_SCREEN_FACTOR = 2.0;
+
+    // Initial zoom reference.
+    let zoomBaseScale = null;
+
+    // Original element sizes.
+    const originalNodeFonts = new Map();
+    const originalNodeSizes = new Map();
+    const originalEdgeFonts = new Map();
+    const originalArrowScales = new Map();
+
+    let zoomRafId = null;
+
+
+    // Capture the original sizes after the initial map fitting.
+    function captureZoomDefaults() {
+        if (!network || !visNodes || !visEdges) return;
+
+        zoomBaseScale = network.getScale();
+
+        originalNodeFonts.clear();
+        originalNodeSizes.clear();
+        originalEdgeFonts.clear();
+        originalArrowScales.clear();
+
+        visNodes.get().forEach(node => {
+            originalNodeFonts.set(
+                node.id,
+                node.font?.size ?? 13
+            );
+            originalNodeSizes.set(
+                node.id,
+                node.size ?? 26
+            );
+        });
+
+        visEdges.get().forEach(edge => {
+            originalEdgeFonts.set(
+                edge.id,
+                edge.font?.size ?? 11
+            );
+
+            const arrowTo = edge.arrows?.to;
+
+            originalArrowScales.set(
+                edge.id,
+                typeof arrowTo === 'object' && arrowTo !== null
+                    ? (arrowTo.scaleFactor ?? 0.5)
+                    : 0.5
+            );
+        });
+
+        console.log("Zoom scaling initialized:", zoomBaseScale);
+    }
+
+
+    // Apply inverse zoom scaling.
+    function applyInverseZoomScaling() {
+
+        zoomRafId = null;
+
+        if (!network || zoomBaseScale === null ||
+            !visNodes || !visEdges) {
+            return;
+        }
+
+        const currentScale = network.getScale();
+
+        if (!currentScale || currentScale <= 0) return;
+
+        // Relative zoom compared with the initial fitted map.
+        const relativeZoom = currentScale / zoomBaseScale;
+
+        // Desired apparent size on the screen.
+        let screenFactor = Math.pow(
+            relativeZoom,
+            1 - ZOOM_SHRINK_POWER
+        );
+
+        // Clamp the apparent size.
+        screenFactor = Math.max(
+            MIN_SCREEN_FACTOR,
+            Math.min(screenFactor, MAX_SCREEN_FACTOR)
+        );
+
+        // Compensate for the canvas's own zoom transformation.
+        const multiplier = screenFactor / relativeZoom;
+
+
+        // --------------------------------
+        // NODE LABELS
+        // --------------------------------
+
+        const nodeUpdates = visNodes.get().map(node => {
+
+            const font = Object.assign({}, node.font || {});
+
+            font.size = labelsVisible
+                ? (originalNodeFonts.get(node.id) ?? 13) * multiplier
+                : 0;
+
+            const baseSize = originalNodeSizes.get(node.id) ?? 26;
+
+            return {
+                id: node.id,
+                size: baseSize * multiplier,
+                font: font
+            };
+        });
+
+
+        // --------------------------------
+        // EDGE LABELS AND ARROWHEADS
+        // --------------------------------
+
+        const edgeUpdates = visEdges.get().map(edge => {
+
+            const font = Object.assign({}, edge.font || {});
+
+            font.size = labelsVisible
+                ? (originalEdgeFonts.get(edge.id) ?? 11) * multiplier
+                : 0;
+
+            const arrows = Object.assign({}, edge.arrows || {});
+
+            const arrowTo = Object.assign(
+                {},
+                typeof arrows.to === 'object' && arrows.to !== null
+                    ? arrows.to : {}
+            );
+
+            arrowTo.enabled = true;
+
+            arrowTo.scaleFactor =
+                (originalArrowScales.get(edge.id) ?? 0.5) * multiplier;
+
+            arrows.to = arrowTo;
+
+            return {
+                id: edge.id,
+                font: font,
+                arrows: arrows
+            };
+        });
+
+
+        // Apply changes.
+        if (nodeUpdates.length > 0) {
+            visNodes.update(nodeUpdates);
+        }
+
+        if (edgeUpdates.length > 0) {
+            visEdges.update(edgeUpdates);
+        }
+    }
+
+
+    // Prevent redundant updates during rapid zooming.
+    function scheduleInverseZoomScaling() {
+
+        if (zoomBaseScale === null) return;
+
+        if (zoomRafId === null) {
+            zoomRafId = window.requestAnimationFrame(
+                applyInverseZoomScaling
+            );
+        }
+    }
+
+
     // Tom Select Instances
     let tomSelectStart = null;
     let tomSelectDest = null;
@@ -683,7 +863,7 @@
           label: labelsVisible ? `${placeName}` : '',
           title: `${placeName} (Node ${n.id})\nCoordinates: ${coordNote}\nNeighbors: ${(n.neighbors || []).length} roads`,
           shape: 'dot',
-          size: 26,
+          size: n.size ?? 26,
           x: Math.round(posX),
           y: Math.round(posY),
           fixed: {
@@ -714,7 +894,12 @@
           id: edgeId,
           from: e.from,
           to: e.to,
-          arrows: 'to',
+          arrows: {
+              to: {
+                  enabled: true,
+                  scaleFactor: 0.5
+              }
+          },
           distance: distVal,
           label: labelsVisible ? `${distVal} km` : '',
           title: `Route: Node ${e.from} -> Node ${e.to}\nDistance: ${distVal} km`,
@@ -759,9 +944,21 @@
         }
       });
 
+      // Handle Zoom
+      network.on('zoom', scheduleInverseZoomScaling);
+
       // Fit map cleanly after initial render
       network.once('afterDrawing', function() {
-        setTimeout(() => fitNetwork(false), 80);
+          // First, fit the entire graph into the canvas.
+          setTimeout(() => {
+              fitNetwork(false);
+              // Capture the initial sizes AFTER fitting.
+              requestAnimationFrame(() => {
+                  captureZoomDefaults();
+                  // Apply the initial scaling.
+                  applyInverseZoomScaling();
+              });
+          }, 80);
       });
     }
 
@@ -1039,6 +1236,7 @@
         });
         visEdges.update(edgeUpdates);
       }
+      scheduleInverseZoomScaling();
     }
 
     function refreshGraphHighlights() {
@@ -1053,7 +1251,7 @@
         const isPath = currentRoutePath.includes(id);
 
         let color = COLORS.defaultNode;
-        let size = 26;
+        let size = info.size ?? 26;
 
         if (isStart) {
           color = COLORS.startNode;
@@ -1065,6 +1263,8 @@
           color = COLORS.pathNode;
           size = 28;
         }
+
+        originalNodeSizes.set(id, size);
 
         nodeUpdates.push({
           id: id,
@@ -1106,6 +1306,7 @@
         });
       });
       visEdges.update(edgeUpdates);
+      scheduleInverseZoomScaling();
     }
 
     // Call Dijkstra Algorithm from backend API

@@ -8,7 +8,16 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 import backend.graph as graph_module
-from backend.graph import dijkstra, load_graph_data, get_graph_dict, EDGE_LENGTH_SCALE
+from backend.graph import (
+    dijkstra,
+    load_graph_data,
+    get_graph_dict,
+    add_location,
+    remove_location,
+    remove_road,
+    EDGE_LENGTH_SCALE,
+    DEFAULT_NODE_SIZE,
+)
 
 class TestDijkstra(unittest.TestCase):
     @classmethod
@@ -17,7 +26,6 @@ class TestDijkstra(unittest.TestCase):
         load_graph_data()
 
     def tearDown(self):
-        graph_module.USE_COORDINATES = False
         load_graph_data()
 
     def test_shortest_path_known_route(self):
@@ -53,23 +61,54 @@ class TestDijkstra(unittest.TestCase):
         self.assertAlmostEqual(edges_by_pair[(19, 20)]["length"], expected_length, places=6)
         self.assertAlmostEqual(edges_by_pair[(20, 19)]["length"], expected_length, places=6)
 
-    def test_coordinates_ignored_and_restorable(self):
+    def test_coordinates_always_present_and_node_size(self):
         graph_dict = get_graph_dict()
-        self.assertFalse(graph_dict["use_coordinates"])
+        self.assertTrue(graph_dict["use_coordinates"])
         for node in graph_dict["nodes"]:
-            self.assertNotIn("x", node)
-            self.assertNotIn("y", node)
-            self.assertIn("orig_x", node)
-            self.assertIn("orig_y", node)
-
-        # Restoring coordinates re-enables x/y display fields
-        graph_module.USE_COORDINATES = True
-        load_graph_data()
-        restored_dict = get_graph_dict()
-        self.assertTrue(restored_dict["use_coordinates"])
-        for node in restored_dict["nodes"]:
             self.assertIn("x", node)
             self.assertIn("y", node)
+            self.assertIn("orig_x", node)
+            self.assertIn("orig_y", node)
+            self.assertEqual(node["size"], DEFAULT_NODE_SIZE)
+
+        add_location(999, "Custom Node", 1.5, 2.5, size=42)
+        added_node = next(n for n in graph_module.graph.nodes if n["id"] == 999)
+        self.assertEqual(added_node["x"], 150.0)
+        self.assertEqual(added_node["y"], 250.0)
+        self.assertTrue(added_node["fixed"])
+        self.assertEqual(added_node["size"], 42)
+
+    def test_remove_location_bridges_directed_edges(self):
+        # Node 2 connects 1 -> 2 (2.1 km) and 2 -> 3 (0.2 km)
+        remove_location(2)
+        self.assertNotIn(2, graph_module.adj_list)
+        self.assertNotIn(2, graph_module.locations_meta)
+        self.assertFalse(any(n["id"] == 2 for n in graph_module.graph.nodes))
+
+        # 1 -> 3 should now exist with combined distance 2.3 km (no self-loop 1 -> 1)
+        nbrs_1 = dict(graph_module.adj_list[1])
+        self.assertNotIn(1, nbrs_1)
+        self.assertNotIn(2, nbrs_1)
+        self.assertAlmostEqual(nbrs_1[3], 2.3, places=6)
+
+        dist, path = dijkstra(1, 3)
+        self.assertAlmostEqual(dist, 2.3, places=6)
+        self.assertEqual(path, [1, 3])
+
+    def test_remove_road_updates_both_nodes(self):
+        # 1 <-> 2 is bidirectional in locations.json
+        remove_road(1, 2)
+        self.assertNotIn(2, dict(graph_module.adj_list[1]))
+        self.assertNotIn(1, dict(graph_module.adj_list[2]))
+        self.assertFalse(
+            any(
+                (e["from"] == 1 and e["to"] == 2) or (e["from"] == 2 and e["to"] == 1)
+                for e in graph_module.graph.edges
+            )
+        )
+        dist, path = dijkstra(1, 2)
+        self.assertEqual(dist, float("inf"))
+        self.assertEqual(path, [])
 
     def test_same_start_and_destination(self):
         dist, path = dijkstra(1, 1)
