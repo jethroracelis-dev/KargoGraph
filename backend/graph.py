@@ -11,6 +11,7 @@ from pyvis.network import Network
 
 EDGE_LENGTH_SCALE = 1000
 DEFAULT_NODE_SIZE = 15
+MAX_STOPS = 10
 
 
 # -----------------------
@@ -145,6 +146,54 @@ def register_directed_edge(node_a: int, node_b: int, distance: float):
     """Stores a single directed edge (node_a -> node_b) in adj_list for shortest-path search."""
     adj_list.setdefault(node_a, []).append((node_b, distance))
 
+def _reconstruct_path(parent: dict, start_id: int, end_id: int):
+    """Reconstructs node path from start_id to end_id using parent pointers."""
+    path = []
+    curr = end_id
+    while curr is not None:
+        path.append(curr)
+        if curr == start_id:
+            break
+        curr = parent.get(curr)
+    if not path or path[-1] != start_id:
+        return []
+    path.reverse()
+    return path
+
+def _dijkstra_with_steps(start_id: int, end_id: int = None):
+    """Runs Dijkstra from start_id (stopping early at end_id if given) and returns (min_dist, parent, steps)."""
+    if start_id not in adj_list or (end_id is not None and end_id not in adj_list):
+        return {}, {}, 0
+
+    pq = [(0.0, start_id)]
+    min_dist = {node_id: float("inf") for node_id in adj_list}
+    min_dist[start_id] = 0.0
+    parent = {node_id: None for node_id in adj_list}
+    visited = set()
+    steps = 0
+
+    while pq:
+        current_dist, current_node = heapq.heappop(pq)
+        if current_node in visited:
+            continue
+        visited.add(current_node)
+        steps += 1
+
+        if end_id is not None and current_node == end_id:
+            break
+
+        for neighbor_id, weight in adj_list.get(current_node, []):
+            if neighbor_id in visited or neighbor_id not in min_dist:
+                continue
+            steps += 1
+            new_dist = current_dist + weight
+            if new_dist < min_dist[neighbor_id]:
+                min_dist[neighbor_id] = new_dist
+                parent[neighbor_id] = current_node
+                heapq.heappush(pq, (new_dist, neighbor_id))
+
+    return min_dist, parent, steps
+
 def dijkstra(start_id: int, end_id: int):
     """
     Finds the shortest path from start_id to end_id.
@@ -154,50 +203,248 @@ def dijkstra(start_id: int, end_id: int):
     """
     if start_id not in adj_list or end_id not in adj_list:
         return float("inf"), []
-
     if start_id == end_id:
         return 0.0, [start_id]
 
-    # Min-heap entries: (cumulative_distance, current_node_id)
-    pq = [(0.0, start_id)]
-    min_dist = {node_id: float("inf") for node_id in adj_list}
-    min_dist[start_id] = 0.0
-    parent = {node_id: None for node_id in adj_list}
+    min_dist, parent, _ = _dijkstra_with_steps(start_id, end_id)
+    if min_dist.get(end_id, float("inf")) == float("inf"):
+        return float("inf"), []
+    return min_dist[end_id], _reconstruct_path(parent, start_id, end_id)
+
+def _coord_distance(node_a: int, node_b: int) -> float:
+    """Returns straight-line coordinate distance between two nodes, or 0.0 if coordinates are missing."""
+    info_a = locations_meta.get(node_a, {})
+    info_b = locations_meta.get(node_b, {})
+    ax, ay = info_a.get("x"), info_a.get("y")
+    bx, by = info_b.get("x"), info_b.get("y")
+    if ax is None or ay is None or bx is None or by is None:
+        return 0.0
+    dx = float(ax) - float(bx)
+    dy = float(ay) - float(by)
+    return (dx * dx + dy * dy) ** 0.5
+
+def _greedy_leg_with_steps(start_id: int, end_id: int):
+    """
+    Finds an estimated path from start_id to end_id using Greedy Best-First Search
+    guided by straight-line coordinate distance (or edge weight if coordinates are absent).
+    Returns: (total_distance, path_list, steps)
+    """
+    if start_id not in adj_list or end_id not in adj_list:
+        return float("inf"), [], 0
+    if start_id == end_id:
+        return 0.0, [start_id], 0
+
+    pq = [(_coord_distance(start_id, end_id), 0.0, start_id)]
     visited = set()
+    parent = {start_id: None}
+    cum_dist = {start_id: 0.0}
+    steps = 0
 
     while pq:
-        current_dist, current_node = heapq.heappop(pq)
-
-        if current_node in visited:
+        _, curr_dist, curr_node = heapq.heappop(pq)
+        if curr_node in visited:
             continue
-        visited.add(current_node)
+        visited.add(curr_node)
+        steps += 1
 
-        # Early exit once we pop the destination with its shortest distance
-        if current_node == end_id:
-            break
+        if curr_node == end_id:
+            return curr_dist, _reconstruct_path(parent, start_id, end_id), steps
 
-        for neighbor_id, weight in adj_list.get(current_node, []):
-            if neighbor_id in visited or neighbor_id not in min_dist:
+        for neighbor_id, weight in adj_list.get(curr_node, []):
+            if neighbor_id in visited or neighbor_id not in adj_list:
                 continue
+            steps += 1
+            new_dist = curr_dist + weight
+            if neighbor_id not in parent:
+                parent[neighbor_id] = curr_node
+                cum_dist[neighbor_id] = new_dist
+                h = _coord_distance(neighbor_id, end_id)
+                # Fall back to edge weight if coordinates are unavailable
+                priority = h if h > 0.0 else weight
+                heapq.heappush(pq, (priority, new_dist, neighbor_id))
 
-            new_dist = current_dist + weight
-            if new_dist < min_dist[neighbor_id]:
-                min_dist[neighbor_id] = new_dist
-                parent[neighbor_id] = current_node
-                heapq.heappush(pq, (new_dist, neighbor_id))
+    return float("inf"), [], steps
 
-    if min_dist[end_id] == float("inf"):
-        return float("inf"), []
+def _validate_stops(stops: list):
+    if not stops:
+        raise ValueError("At least one stop is required.")
+    if len(stops) > MAX_STOPS:
+        raise ValueError(f"At most {MAX_STOPS} stops are allowed.")
+    for node_id in stops:
+        if node_id not in adj_list:
+            return False
+    return True
 
-    # Reconstruct path from end_id back to start_id
-    path = []
-    curr = end_id
-    while curr is not None:
-        path.append(curr)
-        curr = parent[curr]
-    path.reverse()
+def _append_leg(full_path: list, leg_path: list):
+    if not full_path:
+        full_path.extend(leg_path)
+    else:
+        full_path.extend(leg_path[1:])
 
-    return min_dist[end_id], path
+def sequential_dijkstra(stops: list):
+    """Exact shortest route through ordered stops using Sequential Dijkstra."""
+    if not _validate_stops(stops):
+        return float("inf"), [], 0
+    if len(stops) == 1:
+        return 0.0, [stops[0]], 0
+
+    total_dist = 0.0
+    full_path = []
+    total_steps = 0
+
+    for i in range(len(stops) - 1):
+        u, v = stops[i], stops[i + 1]
+        if u == v:
+            _append_leg(full_path, [u])
+            continue
+        min_dist, parent, steps = _dijkstra_with_steps(u, v)
+        total_steps += steps
+        leg_dist = min_dist.get(v, float("inf"))
+        if leg_dist == float("inf"):
+            return float("inf"), [], total_steps
+        leg_path = _reconstruct_path(parent, u, v)
+        total_dist += leg_dist
+        _append_leg(full_path, leg_path)
+
+    return round(total_dist, 6), full_path, total_steps
+
+def sequential_nearest_neighbor_dijkstra(stops: list):
+    """Estimated route through ordered stops using Greedy Best-First / Nearest-Neighbor per leg."""
+    if not _validate_stops(stops):
+        return float("inf"), [], 0
+    if len(stops) == 1:
+        return 0.0, [stops[0]], 0
+
+    total_dist = 0.0
+    full_path = []
+    total_steps = 0
+
+    for i in range(len(stops) - 1):
+        u, v = stops[i], stops[i + 1]
+        leg_dist, leg_path, steps = _greedy_leg_with_steps(u, v)
+        total_steps += steps
+        if leg_dist == float("inf") or not leg_path:
+            return float("inf"), [], total_steps
+        total_dist += leg_dist
+        _append_leg(full_path, leg_path)
+
+    return round(total_dist, 6), full_path, total_steps
+
+def nearest_neighbor_tsp(stops: list):
+    """Estimated route from stops[0] visiting all remaining unordered stops via Nearest-Neighbor Dijkstra."""
+    if not _validate_stops(stops):
+        return float("inf"), [], 0
+
+    start_id = stops[0]
+    remaining = [s for s in dict.fromkeys(stops[1:]) if s != start_id]
+    if not remaining:
+        return 0.0, [start_id], 0
+
+    curr = start_id
+    total_dist = 0.0
+    full_path = [start_id]
+    total_steps = 0
+
+    while remaining:
+        min_dist, parent, steps = _dijkstra_with_steps(curr)
+        total_steps += steps
+
+        best_next = min(remaining, key=lambda node_id: min_dist.get(node_id, float("inf")))
+        best_dist = min_dist.get(best_next, float("inf"))
+        if best_dist == float("inf"):
+            return float("inf"), [], total_steps
+
+        leg_path = _reconstruct_path(parent, curr, best_next)
+        total_dist += best_dist
+        _append_leg(full_path, leg_path)
+        remaining.remove(best_next)
+        curr = best_next
+
+    return round(total_dist, 6), full_path, total_steps
+
+def branch_and_bound_tsp(stops: list):
+    """Exact shortest route from stops[0] visiting all remaining unordered stops via Branch and Bound TSP."""
+    if not _validate_stops(stops):
+        return float("inf"), [], 0
+
+    start_id = stops[0]
+    targets = [s for s in dict.fromkeys(stops[1:]) if s != start_id]
+    if not targets:
+        return 0.0, [start_id], 0
+
+    nodes_of_interest = [start_id] + targets
+    dist_matrix = {}
+    parent_matrix = {}
+    total_steps = 0
+
+    for src in nodes_of_interest:
+        min_dist, parent, steps = _dijkstra_with_steps(src)
+        total_steps += steps
+        dist_matrix[src] = min_dist
+        parent_matrix[src] = parent
+
+    # Admissible lower bound: minimum incoming edge cost into each target from any other stop
+    min_in = {}
+    for t in targets:
+        incoming_costs = [dist_matrix[u].get(t, float("inf")) for u in nodes_of_interest if u != t]
+        min_in[t] = min(incoming_costs) if incoming_costs else float("inf")
+        if min_in[t] == float("inf"):
+            return float("inf"), [], total_steps
+
+    best_cost = float("inf")
+    best_order = None
+
+    def _search(curr: int, remaining: set, curr_cost: float, order: list):
+        nonlocal best_cost, best_order, total_steps
+        total_steps += 1
+
+        if not remaining:
+            if curr_cost < best_cost:
+                best_cost = curr_cost
+                best_order = list(order)
+            return
+
+        lower_bound = curr_cost + sum(min_in[t] for t in remaining)
+        if lower_bound >= best_cost:
+            return
+
+        candidates = sorted(remaining, key=lambda nxt: dist_matrix[curr].get(nxt, float("inf")))
+        for nxt in candidates:
+            edge_cost = dist_matrix[curr].get(nxt, float("inf"))
+            if edge_cost == float("inf") or curr_cost + edge_cost >= best_cost:
+                continue
+            remaining.remove(nxt)
+            order.append(nxt)
+            _search(nxt, remaining, curr_cost + edge_cost, order)
+            order.pop()
+            remaining.add(nxt)
+
+    _search(start_id, set(targets), 0.0, [start_id])
+
+    if best_order is None:
+        return float("inf"), [], total_steps
+
+    full_path = []
+    for i in range(len(best_order) - 1):
+        u, v = best_order[i], best_order[i + 1]
+        leg_path = _reconstruct_path(parent_matrix[u], u, v)
+        _append_leg(full_path, leg_path)
+
+    return round(best_cost, 6), full_path, total_steps
+
+ROUTE_ALGORITHMS = {
+    "ordered_exact": ("Sequential Dijkstra (Exact)", sequential_dijkstra),
+    "ordered_estimated": ("Sequential Nearest-Neighbor Dijkstra (Estimated)", sequential_nearest_neighbor_dijkstra),
+    "unordered_exact": ("Branch and Bound TSP (Exact)", branch_and_bound_tsp),
+    "unordered_estimated": ("Nearest-Neighbor Dijkstra (Estimated)", nearest_neighbor_tsp),
+}
+
+def plan_multi_stop_route(stops: list, mode: str = "ordered_exact"):
+    """Dispatches multi-stop routing across ordered/unordered and exact/estimated modes."""
+    if mode not in ROUTE_ALGORITHMS:
+        raise ValueError(f"Unsupported routing mode: {mode}")
+    _, solver = ROUTE_ALGORITHMS[mode]
+    return solver(stops)
 
 
 # =========

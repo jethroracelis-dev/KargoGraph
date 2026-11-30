@@ -25,13 +25,24 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 try:
-    from backend.graph import dijkstra, get_graph_dict, locations_meta, adj_list
+    from backend.graph import (
+        dijkstra,
+        get_graph_dict,
+        locations_meta,
+        adj_list,
+        plan_multi_stop_route,
+        ROUTE_ALGORITHMS,
+        MAX_STOPS,
+    )
 except Exception as e:
     print(f"[Warning] Error importing from backend.graph: {e}")
     dijkstra = None
     get_graph_dict = None
     locations_meta = {}
     adj_list = {}
+    plan_multi_stop_route = None
+    ROUTE_ALGORITHMS = {}
+    MAX_STOPS = 10
 
 PORT = 5000
 HOST = "127.0.0.1"
@@ -101,9 +112,15 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         # Route 3: API - Calculate Route via GET query params
         if path == "/api/route":
             try:
-                start_id = int(query.get("start", [None])[0])
-                dest_id = int(query.get("destination", [None])[0])
-                result = self._calculate_route_response(start_id, dest_id)
+                stops_param = query.get("stops", [None])[0]
+                mode = query.get("mode", ["ordered_exact"])[0]
+                if stops_param:
+                    stops = [int(x.strip()) for x in stops_param.split(",") if x.strip()]
+                else:
+                    start_id = int(query.get("start", [None])[0])
+                    dest_id = int(query.get("destination", [None])[0])
+                    stops = [start_id, dest_id]
+                result = self._calculate_route_response(stops, mode=mode)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 payload = json.dumps(result).encode("utf-8")
@@ -148,9 +165,14 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
             try:
                 params = json.loads(body)
-                start_id = int(params.get("start"))
-                dest_id = int(params.get("destination"))
-                result = self._calculate_route_response(start_id, dest_id)
+                mode = params.get("mode", "ordered_exact")
+                if "stops" in params and isinstance(params["stops"], list):
+                    stops = [int(x) for x in params["stops"]]
+                else:
+                    start_id = int(params.get("start"))
+                    dest_id = int(params.get("destination"))
+                    stops = [start_id, dest_id]
+                result = self._calculate_route_response(stops, mode=mode)
 
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -189,12 +211,22 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
-    def _calculate_route_response(self, start_id: int, dest_id: int):
-        """Executes Dijkstra's algorithm from backend.graph and prepares detailed metrics."""
-        if dijkstra is None:
-            raise RuntimeError("Backend Dijkstra algorithm is not loaded.")
+    def _calculate_route_response(self, stops: list, mode: str = "ordered_exact"):
+        """Executes the selected Dijkstra variation from backend.graph and prepares detailed metrics."""
+        if plan_multi_stop_route is None:
+            raise RuntimeError("Backend routing algorithm is not loaded.")
 
-        total_distance, path = dijkstra(start_id, dest_id)
+        if not stops or len(stops) < 2:
+            raise ValueError("At least 2 locations (start and destination) are required.")
+        if len(stops) > MAX_STOPS:
+            raise ValueError(f"At most {MAX_STOPS} locations are allowed.")
+        if mode not in ROUTE_ALGORITHMS:
+            raise ValueError(f"Unsupported routing mode: {mode}")
+
+        algo_label, _ = ROUTE_ALGORITHMS[mode]
+        start_id = stops[0]
+        dest_id = stops[-1]
+        total_distance, path, steps = plan_multi_stop_route(stops, mode=mode)
 
         if total_distance == float("inf") or not path:
             return {
@@ -202,10 +234,14 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
                 "reachable": False,
                 "start": start_id,
                 "destination": dest_id,
+                "stops": stops,
+                "mode": mode,
+                "steps": steps,
                 "total_distance": None,
                 "path": [],
                 "hops": [],
-                "message": f"No accessible route found between {start_id} and {dest_id}."
+                "algorithm": algo_label,
+                "message": f"No accessible route found for stops {stops}."
             }
 
         # Build detailed step-by-step hops
@@ -248,13 +284,16 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
             "start_name": str(start_name),
             "destination": dest_id,
             "destination_name": str(dest_name),
+            "stops": stops,
+            "mode": mode,
+            "steps": steps,
             "total_distance": round(total_distance, 2),
             "path": path,
             "hops": hops,
             "total_stops": len(path),
             "fuel_liters": est_liters,
             "fuel_cost_php": est_cost,
-            "algorithm": "Dijkstra's Algorithm (backend/graph.py)"
+            "algorithm": algo_label
         }
 
 

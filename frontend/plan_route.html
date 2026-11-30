@@ -281,12 +281,31 @@
                 <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                 <span>Start</span>
               </button>
+              <button id="mode-stop-btn" onclick="setSelectMode('stop')" 
+                class="px-2.5 py-1 rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>+ Stop</span>
+              </button>
               <button id="mode-dest-btn" onclick="setSelectMode('dest')" 
                 class="px-2.5 py-1 rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
                 <span class="w-2 h-2 rounded-full bg-rose-500"></span>
                 <span>Destination</span>
               </button>
             </div>
+          </div>
+
+          <!-- Routing Algorithm / Mode Selector -->
+          <div class="mb-3.5">
+            <label for="route-mode-select" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+              Routing Algorithm (Max 10 Locations)
+            </label>
+            <select id="route-mode-select"
+              class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-900/20 focus:border-brand-900">
+              <option value="ordered_exact">Ordered — Exact (Sequential Dijkstra)</option>
+              <option value="ordered_estimated">Ordered — Estimated (Sequential Nearest-Neighbor Dijkstra)</option>
+              <option value="unordered_exact">Unordered — Exact (Branch &amp; Bound TSP)</option>
+              <option value="unordered_estimated">Unordered — Estimated (Nearest-Neighbor Dijkstra)</option>
+            </select>
           </div>
 
           <!-- Stops Inputs Container -->
@@ -370,6 +389,23 @@
               </div>
             </div>
 
+            <!-- 3. ADDITIONAL STOPS (WAYPOINTS) -->
+            <div id="extra-stops-wrapper" class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/40">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Additional Stops</span>
+                <div class="flex items-center gap-2">
+                  <span id="stops-cap-badge" class="text-[10px] font-semibold text-slate-500">0 / 10 total</span>
+                  <button type="button" onclick="setSelectMode('stop')"
+                    class="text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-md cursor-pointer transition-colors">
+                    + Click Map
+                  </button>
+                </div>
+              </div>
+              <div id="extra-stops-list" class="space-y-1.5 text-xs text-slate-500">
+                <p class="text-[11px] italic text-slate-400">Optional: click "+ Stop" then click nodes on the map to add waypoints.</p>
+              </div>
+            </div>
+
           </div>
 
           <!-- ACTION BUTTONS WITH TAILWIND HOVERS -->
@@ -406,8 +442,11 @@
               <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Route Itinerary</h3>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold text-brand-900 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">
-                Dijkstra Optimal
+              <span id="res-algo-badge" class="text-[11px] font-bold text-brand-900 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">
+                Sequential Dijkstra
+              </span>
+              <span id="res-steps" class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                Steps: --
               </span>
               <!-- Save Route button (only visible when logged in AND a route is loaded) -->
               <button id="save-route-btn"
@@ -503,7 +542,9 @@
 
     let selectedStart = null;
     let selectedDest = null;
-    let currentSelectMode = 'start'; // 'start' or 'dest'
+    let extraStops = [];
+    const MAX_STOPS = 10;
+    let currentSelectMode = 'start'; // 'start', 'stop', or 'dest'
     let currentRoutePath = [];
     let useCoordinates = true;
     let labelsVisible = true; // Display labels state (default ON)
@@ -1134,6 +1175,48 @@
       };
     }
 
+    function getActiveStopsList() {
+      const stops = [];
+      if (selectedStart !== null) stops.push(selectedStart);
+      extraStops.forEach(id => stops.push(id));
+      if (selectedDest !== null) stops.push(selectedDest);
+      return stops;
+    }
+
+    function renderExtraStops() {
+      const list = document.getElementById('extra-stops-list');
+      const badge = document.getElementById('stops-cap-badge');
+      const totalStops = getActiveStopsList().length;
+      if (badge) badge.textContent = `${totalStops} / ${MAX_STOPS} total`;
+      if (!list) return;
+
+      if (extraStops.length === 0) {
+        list.innerHTML = '<p class="text-[11px] italic text-slate-400">Optional: click "+ Stop" then click nodes on the map to add waypoints.</p>';
+        return;
+      }
+
+      list.innerHTML = extraStops.map((id, idx) => {
+        const place = rawLocations[id]?.place || `Node ${id}`;
+        return `
+          <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="font-semibold text-slate-700 truncate">${place}</span>
+              <span class="text-[10px] text-slate-400 font-mono shrink-0">#${id}</span>
+            </div>
+            <button type="button" onclick="removeExtraStop(${idx})" class="text-slate-400 hover:text-rose-600 font-bold px-1 cursor-pointer">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeExtraStop(idx) {
+      extraStops.splice(idx, 1);
+      currentRoutePath = [];
+      updateUI();
+      refreshGraphHighlights();
+    }
+
     function handleNodeClick(nodeId) {
       if (currentSelectMode === 'start') {
         selectedStart = nodeId;
@@ -1143,6 +1226,15 @@
           if (tomSelectDest) tomSelectDest.clear(true);
         }
         setSelectMode('dest');
+      } else if (currentSelectMode === 'stop') {
+        if (getActiveStopsList().length >= MAX_STOPS) {
+          alert(`Maximum of ${MAX_STOPS} locations reached.`);
+          return;
+        }
+        if (nodeId === selectedStart || nodeId === selectedDest || extraStops.includes(nodeId)) {
+          return;
+        }
+        extraStops.push(nodeId);
       } else {
         selectedDest = nodeId;
         if (tomSelectDest) tomSelectDest.setValue(nodeId, true);
@@ -1160,22 +1252,29 @@
     function setSelectMode(mode) {
       currentSelectMode = mode;
       const startBtn = document.getElementById('mode-start-btn');
+      const stopBtn = document.getElementById('mode-stop-btn');
       const destBtn = document.getElementById('mode-dest-btn');
       const startCard = document.getElementById('start-card');
       const destCard = document.getElementById('dest-card');
       const hintText = document.getElementById('hint-text');
 
+      const inactiveCls = "px-2.5 py-1 rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer";
+      startBtn.className = inactiveCls;
+      if (stopBtn) stopBtn.className = inactiveCls;
+      destBtn.className = inactiveCls;
+      startCard.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+      destCard.classList.remove('border-rose-500', 'bg-rose-50/40');
+
       if (mode === 'start') {
         startBtn.className = "px-2.5 py-1 rounded-md transition-all duration-150 bg-emerald-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer";
-        destBtn.className = "px-2.5 py-1 rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer";
         startCard.classList.add('border-emerald-500', 'bg-emerald-50/40');
-        destCard.classList.remove('border-rose-500', 'bg-rose-50/40');
         hintText.innerHTML = '👉 Currently selecting: <strong class="text-emerald-700">Starting Point</strong> (Click node on map)';
+      } else if (mode === 'stop') {
+        if (stopBtn) stopBtn.className = "px-2.5 py-1 rounded-md transition-all duration-150 bg-amber-500 text-white shadow-sm flex items-center gap-1.5 cursor-pointer";
+        hintText.innerHTML = '👉 Currently selecting: <strong class="text-amber-700">Additional Stop</strong> (Click node on map)';
       } else {
         destBtn.className = "px-2.5 py-1 rounded-md transition-all duration-150 bg-rose-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer";
-        startBtn.className = "px-2.5 py-1 rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer";
         destCard.classList.add('border-rose-500', 'bg-rose-50/40');
-        startCard.classList.remove('border-emerald-500', 'bg-emerald-50/40');
         hintText.innerHTML = '👉 Currently selecting: <strong class="text-rose-700">Destination</strong> (Click node on map)';
       }
     }
@@ -1265,6 +1364,7 @@
         destCoord.textContent = '--';
         destConn.textContent = '--';
       }
+      renderExtraStops();
     }
 
     // Toggle Display Labels on/off (Node names and edge distances)
@@ -1345,6 +1445,7 @@
         const id = parseInt(idStr);
         const isStart = (id === selectedStart);
         const isDest = (id === selectedDest);
+        const isWaypoint = extraStops.includes(id);
         const isPath = currentRoutePath.includes(id);
 
         let color = COLORS.defaultNode;
@@ -1356,6 +1457,9 @@
         } else if (isDest) {
           color = COLORS.destNode;
           size = 32;
+        } else if (isWaypoint) {
+          color = { background: '#f59e0b', border: '#b45309', highlight: { background: '#fbbf24', border: '#92400e' } };
+          size = 30;
         } else if (isPath) {
           color = COLORS.pathNode;
           size = 28;
@@ -1412,22 +1516,32 @@
 
     // Call Dijkstra Algorithm from backend API
     async function calculateRoute() {
-      if (!selectedStart || !selectedDest) {
-        alert('Please select both a Starting Point and a Destination.');
+      const stops = getActiveStopsList();
+      if (!selectedStart || stops.length < 2) {
+        alert('Please select a Starting Point and at least one Destination/Stop.');
+        return;
+      }
+      if (stops.length > MAX_STOPS) {
+        alert(`At most ${MAX_STOPS} locations are allowed.`);
         return;
       }
 
+      const mode = document.getElementById('route-mode-select')?.value || 'ordered_exact';
       const routeBtn = document.getElementById('route-btn');
       const btnText = document.getElementById('route-btn-text');
-      btnText.textContent = 'Calculating Shortest Route...';
+      btnText.textContent = 'Calculating Route...';
       routeBtn.classList.add('opacity-75', 'cursor-wait');
 
       try {
         let result = null;
 
-        // Try calling backend/graph.py via /api/route
+        // Call backend/graph.py via POST /api/route
         try {
-          const res = await fetch(`/api/route?start=${selectedStart}&destination=${selectedDest}`);
+          const res = await fetch('/api/route', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stops, mode })
+          });
           if (res.ok) {
             result = await res.json();
           }
@@ -1435,9 +1549,9 @@
           console.warn('API error, falling back to client-side Dijkstra:', apiErr);
         }
 
-        // If server is not responding, use client-side Dijkstra algorithm
-        if (!result || !result.success) {
-          result = runLocalDijkstra(selectedStart, selectedDest);
+        // If server is not responding, fall back to client-side Dijkstra
+        if (!result) {
+          result = runLocalDijkstra(stops[0], stops[stops.length - 1]);
         }
 
         displayRouteResults(result);
@@ -1579,6 +1693,10 @@
       document.getElementById('res-fuel').textContent = (data.fuel_liters || (data.total_distance * 0.12)).toFixed(2);
       document.getElementById('res-cost').textContent = `Est. ₱${(data.fuel_cost_php || (data.total_distance * 0.12 * 65.5)).toFixed(2)} diesel`;
       document.getElementById('res-hops-count').textContent = `${data.total_stops} Stops (${data.hops.length - 1} Legs)`;
+      const algoBadge = document.getElementById('res-algo-badge');
+      if (algoBadge && data.algorithm) algoBadge.textContent = data.algorithm;
+      const stepsEl = document.getElementById('res-steps');
+      if (stepsEl) stepsEl.textContent = `Steps: ${data.steps ?? '--'}`;
 
       // Render Itinerary Timeline
       const timeline = document.getElementById('timeline-container');
@@ -1667,6 +1785,8 @@
       document.getElementById('res-fuel').textContent = '--';
       document.getElementById('res-cost').textContent = 'Est. -- diesel';
       document.getElementById('res-hops-count').textContent = '0 Stops (0 Legs)';
+      const stepsEl = document.getElementById('res-steps');
+      if (stepsEl) stepsEl.textContent = 'Steps: --';
       const timeline = document.getElementById('timeline-container');
       timeline.innerHTML = `
         <div class="p-4 text-center text-xs text-slate-500 bg-slate-50 border border-slate-200/60 rounded-xl">
@@ -1679,6 +1799,7 @@
     function resetAll() {
       selectedStart = null;
       selectedDest = null;
+      extraStops = [];
       currentRoutePath = [];
 
       if (tomSelectStart) tomSelectStart.clear(true);

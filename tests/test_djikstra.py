@@ -15,8 +15,14 @@ from backend.graph import (
     add_location,
     remove_location,
     remove_road,
+    sequential_dijkstra,
+    sequential_nearest_neighbor_dijkstra,
+    branch_and_bound_tsp,
+    nearest_neighbor_tsp,
+    plan_multi_stop_route,
     EDGE_LENGTH_SCALE,
     DEFAULT_NODE_SIZE,
+    MAX_STOPS,
 )
 
 class TestDijkstra(unittest.TestCase):
@@ -146,6 +152,36 @@ class TestDijkstra(unittest.TestCase):
         dist, path = dijkstra(1, 2)
         self.assertEqual(dist, 2.1)
         self.assertEqual(path, [1, 2])
+
+    def test_multi_stop_ordered_and_unordered_algorithms(self):
+        # Ordered: 1 -> 5 -> 9 (must visit 5 before 9)
+        dist_ord_exact, path_ord_exact, steps_ord_exact = plan_multi_stop_route([1, 5, 9], mode="ordered_exact")
+        self.assertAlmostEqual(dist_ord_exact, 5.82, places=6)
+        self.assertEqual(path_ord_exact, [1, 2, 3, 4, 5, 6, 7, 8, 9])
+        self.assertGreater(steps_ord_exact, 0)
+
+        dist_ord_est, path_ord_est, steps_ord_est = plan_multi_stop_route([1, 5, 9], mode="ordered_estimated")
+        self.assertGreaterEqual(dist_ord_est, dist_ord_exact)
+        self.assertEqual(path_ord_est[0], 1)
+        self.assertIn(5, path_ord_est)
+        self.assertEqual(path_ord_est[-1], 9)
+        self.assertGreater(steps_ord_est, 0)
+
+        # Unordered: Start at 1, visit {9, 5, 3} in any order (optimal is 1 -> 3 -> 5 -> 9)
+        dist_unord_exact, path_unord_exact, steps_unord_exact = plan_multi_stop_route([1, 9, 5, 3], mode="unordered_exact")
+        dist_unord_est, path_unord_est, steps_unord_est = plan_multi_stop_route([1, 9, 5, 3], mode="unordered_estimated")
+        self.assertAlmostEqual(dist_unord_exact, 5.82, places=6)
+        self.assertLessEqual(dist_unord_exact, dist_unord_est)
+        for stop in (1, 3, 5, 9):
+            self.assertIn(stop, path_unord_exact)
+            self.assertIn(stop, path_unord_est)
+        self.assertGreater(steps_unord_exact, 0)
+        self.assertGreater(steps_unord_est, 0)
+
+    def test_multi_stop_enforces_max_stops_cap(self):
+        too_many = list(range(1, MAX_STOPS + 2))
+        with self.assertRaises(ValueError):
+            plan_multi_stop_route(too_many, mode="ordered_exact")
 
     def test_nonexistent_node(self):
         dist, path = dijkstra(999, 1)
