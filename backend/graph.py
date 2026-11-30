@@ -10,7 +10,7 @@ from pyvis.network import Network
 # -----------------------
 
 EDGE_LENGTH_SCALE = 1000
-DEFAULT_NODE_SIZE = 20
+DEFAULT_NODE_SIZE = 15
 
 
 # -----------------------
@@ -27,11 +27,16 @@ def add_location(node_id: int, place: str, x_loc: float = None, y_loc: float = N
         node_kwargs["fixed"] = True
     graph.add_node(node_id, **node_kwargs)
 
-def add_road(node_a, node_b, distance, length: float = None):
-    """Denotes the directed distance between two locations as an edge."""
+def add_road(node_a, node_b, distance, length: float = None, bidirectional: bool = False):
+    """Denotes the directed (or merged bidirectional) distance between two locations as an edge."""
     edge_kwargs = {"label": str(distance)}
     if length is not None:
         edge_kwargs["length"] = length
+    if bidirectional:
+        edge_kwargs["arrows"] = {
+            "to": {"enabled": True, "scaleFactor": 0.5},
+            "from": {"enabled": True, "scaleFactor": 0.5},
+        }
     graph.add_edge(node_a, node_b, **edge_kwargs)
 
 def remove_location(node_id: int):
@@ -77,11 +82,11 @@ def remove_location(node_id: int):
                 meta_neighbors.append([dst_id, best_dist])
                 locations_meta[src_id]["neighbors"] = meta_neighbors
 
-    for src_id in list(adj_list.keys()):
+    for src_id in adj_list:
         if src_id == node_id:
             continue
         adj_list[src_id] = [(nbr, d) for nbr, d in adj_list[src_id] if nbr != node_id]
-    for src_id in list(locations_meta.keys()):
+    for src_id in locations_meta:
         if src_id == node_id:
             continue
         locations_meta[src_id]["neighbors"] = [
@@ -96,8 +101,14 @@ def remove_location(node_id: int):
         graph.node_ids.remove(node_id)
     graph.node_map.pop(node_id, None)
     graph.edges.clear()
-    for node_a, node_b, dist, shorter_dist in _build_directed_edges_with_lengths():
-        add_road(node_a, node_b, dist, length=round(shorter_dist * EDGE_LENGTH_SCALE, 2))
+    for node_a, node_b, dist, shorter_dist, bidirectional in _build_display_edges():
+        add_road(
+            node_a,
+            node_b,
+            dist,
+            length=round(shorter_dist * EDGE_LENGTH_SCALE, 2),
+            bidirectional=bidirectional,
+        )
 
 def remove_road(node_a: int, node_b: int):
     """Removes an edge from the adjacency list of both nodes it is associated with."""
@@ -224,6 +235,21 @@ def _build_directed_edges_with_lengths():
         for node_a, node_b, dist in directed_edges
     ]
 
+def _build_display_edges():
+    """Collapses symmetric equal-distance pairs into one bidirectional edge; keeps asymmetric/one-way edges separate."""
+    directed_edges = _build_directed_edges_with_lengths()
+    dist_lookup = {(node_a, node_b): dist for node_a, node_b, dist, _ in directed_edges}
+
+    display_edges = []
+    for node_a, node_b, dist, shorter_dist in directed_edges:
+        reverse_dist = dist_lookup.get((node_b, node_a))
+        if reverse_dist is not None and reverse_dist == dist:
+            if node_a < node_b:
+                display_edges.append((node_a, node_b, dist, shorter_dist, True))
+        else:
+            display_edges.append((node_a, node_b, dist, shorter_dist, False))
+    return display_edges
+
 def load_graph_data(file_path=None):
     """Loads graph nodes and directed edges from locations.json into memory."""
     target_path = Path(file_path) if file_path else _DATA_FILE
@@ -255,10 +281,17 @@ def load_graph_data(file_path=None):
         adj_list[node_id] = []
         add_location(node_id, place_name, x_coord, y_coord, size=node_size)
 
-    # Step 2: Register directed roads and edges (display length uses shorter distance between endpoints)
-    for node_a, node_b, dist, shorter_dist in _build_directed_edges_with_lengths():
-        add_road(node_a, node_b, dist, length=round(shorter_dist * EDGE_LENGTH_SCALE, 2))
+    # Step 2: Register all directed roads for Dijkstra, and collapsed display edges for Pyvis
+    for node_a, node_b, dist, _ in _build_directed_edges_with_lengths():
         register_directed_edge(node_a, node_b, dist)
+    for node_a, node_b, dist, shorter_dist, bidirectional in _build_display_edges():
+        add_road(
+            node_a,
+            node_b,
+            dist,
+            length=round(shorter_dist * EDGE_LENGTH_SCALE, 2),
+            bidirectional=bidirectional,
+        )
 
     graph.toggle_physics(False)
     return raw_data
@@ -267,7 +300,7 @@ def load_graph_data(file_path=None):
 load_graph_data()
 
 def get_graph_dict():
-    """Returns nodes and directed edges formatted for frontend consumption."""
+    """Returns nodes and display edges formatted for frontend consumption."""
     nodes = []
     for node_id, info in locations_meta.items():
         node_entry = {
@@ -285,13 +318,14 @@ def get_graph_dict():
         nodes.append(node_entry)
 
     edges = []
-    for node_id, nbr_id, dist, shorter_dist in _build_directed_edges_with_lengths():
+    for node_id, nbr_id, dist, shorter_dist, bidirectional in _build_display_edges():
         edges.append({
             "from": node_id,
             "to": nbr_id,
             "distance": dist,
             "shorter_distance": shorter_dist,
             "length": round(shorter_dist * EDGE_LENGTH_SCALE, 2),
+            "bidirectional": bidirectional,
             "label": f"{dist} km"
         })
 
@@ -339,8 +373,12 @@ if __name__ == "__main__":
 
         var baseNodeFontSizes = {};
         var baseNodeSizes = {};
+        var baseNodeStrokeWidths = {};
         var baseEdgeFontSizes = {};
+        var baseEdgeStrokeWidths = {};
+        var baseEdgeWidths = {};
         var baseArrowScales = {};
+        var baseArrowFromScales = {};
 
         var baseScale = null;
         var initialized = false;
@@ -353,7 +391,7 @@ if __name__ == "__main__":
         var shrinkPower = 0.5;
 
         // Limits the apparent size relative to the initial view.
-        var minScreenFactor = 0.2;
+        var minScreenFactor = 0.1;
         var maxScreenFactor = 2.0;
 
 
@@ -377,6 +415,10 @@ if __name__ == "__main__":
                     (typeof n.size === "number")
                         ? n.size : 25;
 
+                baseNodeStrokeWidths[n.id] =
+                    (n.font && typeof n.font.strokeWidth === "number")
+                        ? n.font.strokeWidth : 0;
+
             });
 
             edges.get().forEach(function (e) {
@@ -385,13 +427,28 @@ if __name__ == "__main__":
                     (e.font && typeof e.font.size === "number")
                         ? e.font.size : 12;
 
+                baseEdgeStrokeWidths[e.id] =
+                    (e.font && typeof e.font.strokeWidth === "number")
+                        ? e.font.strokeWidth : 0;
+
+                baseEdgeWidths[e.id] =
+                    (typeof e.width === "number")
+                        ? e.width : 1;
+
                 var arrowTo = e.arrows && e.arrows.to;
+                var arrowFrom = e.arrows && e.arrows.from;
 
                 baseArrowScales[e.id] =
                     (typeof arrowTo === "object" &&
                     arrowTo !== null &&
                     typeof arrowTo.scaleFactor === "number")
                         ? arrowTo.scaleFactor : 0.5;
+
+                baseArrowFromScales[e.id] =
+                    (typeof arrowFrom === "object" &&
+                    arrowFrom !== null &&
+                    typeof arrowFrom.scaleFactor === "number")
+                        ? arrowFrom.scaleFactor : 0.5;
 
             });
 
@@ -446,12 +503,12 @@ if __name__ == "__main__":
             // UPDATE NODE LABELS
             // ---------------------------------
 
-            var nodeUpdates = nodes.getIds().map(function (id) {
+            var nodeUpdates = nodes.get().map(function (origNode) {
 
-                var origNode = nodes.get(id);
-
+                var id = origNode.id;
                 var baseFont = baseNodeFontSizes[id] || 12;
                 var baseSize = baseNodeSizes[id] || 25;
+                var baseStroke = baseNodeStrokeWidths[id] || 0;
 
                 var existingFont =
                     (origNode.font && typeof origNode.font === "object")
@@ -463,7 +520,8 @@ if __name__ == "__main__":
 
                     font: Object.assign({}, existingFont, {
                         color: "white",
-                        size: baseFont * multiplier
+                        size: baseFont * multiplier,
+                        strokeWidth: baseStroke * multiplier
                     })
                 };
 
@@ -474,11 +532,12 @@ if __name__ == "__main__":
             // UPDATE EDGE LABELS AND ARROWHEADS
             // ---------------------------------
 
-            var edgeUpdates = edges.getIds().map(function (id) {
+            var edgeUpdates = edges.get().map(function (origEdge) {
 
-                var origEdge = edges.get(id);
-
+                var id = origEdge.id;
                 var baseFont = baseEdgeFontSizes[id] || 12;
+                var baseStroke = baseEdgeStrokeWidths[id] || 0;
+                var baseWidth = baseEdgeWidths[id] || 1;
                 var baseArrow = baseArrowScales[id] || 0.5;
 
                 var existingArrows = origEdge.arrows || {};
@@ -488,26 +547,47 @@ if __name__ == "__main__":
                     existingArrows.to !== null)
                         ? existingArrows.to : {};
 
+                var hasFromArrow = Boolean(
+                    existingArrows.from === true ||
+                    (typeof existingArrows.from === "object" &&
+                    existingArrows.from !== null &&
+                    existingArrows.from.enabled)
+                );
+
+                var existingFrom =
+                    (typeof existingArrows.from === "object" &&
+                    existingArrows.from !== null)
+                        ? existingArrows.from : {};
+
                 var existingFont =
                     (origEdge.font && typeof origEdge.font === "object")
                         ? origEdge.font : {};
 
+                var updatedArrows = Object.assign({}, existingArrows, {
+                    to: Object.assign({}, existingTo, {
+                        enabled: true,
+                        scaleFactor: baseArrow * multiplier
+                    })
+                });
+                if (hasFromArrow) {
+                    var baseArrowFrom = baseArrowFromScales[id] || 0.5;
+                    updatedArrows.from = Object.assign({}, existingFrom, {
+                        enabled: true,
+                        scaleFactor: baseArrowFrom * multiplier
+                    });
+                }
+
                 return {
                     id: id,
+                    width: baseWidth * multiplier,
 
                     font: Object.assign({}, existingFont, {
                         color: "white",
-                        size: baseFont * multiplier
+                        size: baseFont * multiplier,
+                        strokeWidth: baseStroke * multiplier
                     }),
 
-                    arrows: Object.assign({}, existingArrows, {
-
-                        to: Object.assign({}, existingTo, {
-                            enabled: true,
-                            scaleFactor: baseArrow * multiplier
-                        })
-
-                    })
+                    arrows: updatedArrows
                 };
 
             });

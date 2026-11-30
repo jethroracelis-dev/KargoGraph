@@ -110,6 +110,33 @@ class TestDijkstra(unittest.TestCase):
         self.assertEqual(dist, float("inf"))
         self.assertEqual(path, [])
 
+    def test_bidirectional_display_edges(self):
+        graph_dict = get_graph_dict()
+        edges_by_pair = {(e["from"], e["to"]): e for e in graph_dict["edges"]}
+
+        # Equal two-way (1 <-> 2, both 2.1 km) collapses into a single bidirectional edge
+        self.assertIn((1, 2), edges_by_pair)
+        self.assertNotIn((2, 1), edges_by_pair)
+        self.assertTrue(edges_by_pair[(1, 2)]["bidirectional"])
+
+        # Unequal two-way (19 -> 20 = 0.4, 20 -> 19 = 0.08) stays two directed edges
+        self.assertIn((19, 20), edges_by_pair)
+        self.assertIn((20, 19), edges_by_pair)
+        self.assertFalse(edges_by_pair[(19, 20)]["bidirectional"])
+        self.assertFalse(edges_by_pair[(20, 19)]["bidirectional"])
+
+        # One-way (14 -> 11) stays one directed edge
+        self.assertIn((14, 11), edges_by_pair)
+        self.assertNotIn((11, 14), edges_by_pair)
+        self.assertFalse(edges_by_pair[(14, 11)]["bidirectional"])
+
+        # Pyvis graph edge 1 -> 2 has both to and from arrows enabled
+        pyvis_edge_1_2 = next(
+            e for e in graph_module.graph.edges if e["from"] == 1 and e["to"] == 2
+        )
+        self.assertTrue(pyvis_edge_1_2["arrows"]["to"]["enabled"])
+        self.assertTrue(pyvis_edge_1_2["arrows"]["from"]["enabled"])
+
     def test_same_start_and_destination(self):
         dist, path = dijkstra(1, 1)
         self.assertEqual(dist, 0.0)
