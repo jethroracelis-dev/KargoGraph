@@ -802,6 +802,128 @@
       resetResultsCard();
       // Setup ResizeObserver for responsive full-height canvas
       setupResizeObserver();
+      await loadSavedRouteFromUrl();
+    }
+
+    async function loadSavedRouteFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const routeId  = params.get('routeId');
+      const preStart = params.get('start');
+      const preDest  = params.get('dest');
+
+      let savedRoute = null;
+      if (routeId && typeof KGAuth !== 'undefined') {
+        savedRoute = KGAuth.getSavedRoutes().find(r => String(r.id) === String(routeId)) || null;
+      }
+
+      if (savedRoute) {
+        const stops = Array.isArray(savedRoute.stops) && savedRoute.stops.length >= 2
+          ? savedRoute.stops.map(Number).filter(id => Number.isFinite(id) && rawLocations[id])
+          : null;
+
+        if (stops && stops.length >= 2) {
+          selectedStart = stops[0];
+          selectedDest  = stops[stops.length - 1];
+          extraStops    = stops.slice(1, -1);
+
+          const modeSelect = document.getElementById('route-mode-select');
+          if (modeSelect && savedRoute.mode && modeSelect.querySelector(`option[value="${savedRoute.mode}"]`)) {
+            modeSelect.value = savedRoute.mode;
+          }
+
+          if (tomSelectStart) tomSelectStart.setValue(selectedStart, true);
+          if (tomSelectDest)  tomSelectDest.setValue(selectedDest, true);
+          updateUI();
+          refreshGraphHighlights();
+          await calculateRoute();
+          return;
+        }
+
+        const sId = parseInt(savedRoute.start);
+        const dId = parseInt(savedRoute.dest);
+        if (Number.isFinite(sId) && rawLocations[sId]) selectedStart = sId;
+        if (Number.isFinite(dId) && rawLocations[dId]) selectedDest  = dId;
+        extraStops = [];
+
+        if (tomSelectStart && selectedStart !== null) tomSelectStart.setValue(selectedStart, true);
+        if (tomSelectDest  && selectedDest  !== null) tomSelectDest.setValue(selectedDest, true);
+        updateUI();
+        refreshGraphHighlights();
+
+        const savedPath = Array.isArray(savedRoute.path)
+          ? savedRoute.path.map(Number).filter(id => Number.isFinite(id) && rawLocations[id])
+          : [];
+
+        if (savedPath.length >= 2) {
+          const hops = [];
+          let cumulative = 0;
+          for (let i = 0; i < savedPath.length; i++) {
+            const nId = savedPath[i];
+            let leg = 0;
+            if (i > 0) {
+              const prev = savedPath[i - 1];
+              const edge = (rawLocations[prev]?.neighbors || []).find(e => e[0] === nId);
+              if (edge) leg = edge[1];
+              cumulative += leg;
+            }
+            hops.push({
+              step: i + 1,
+              node_id: nId,
+              place_name: `${rawLocations[nId].place}`,
+              leg_distance: leg,
+              cumulative_distance: Math.round(cumulative * 100) / 100
+            });
+          }
+
+          const parsedDist = Number(savedRoute.distKm);
+          const totalDist  = Number.isFinite(parsedDist) ? parsedDist : Math.round(cumulative * 100) / 100;
+          const parsedFuel = Number(savedRoute.fuelL);
+          const fuelLiters = Number.isFinite(parsedFuel) ? parsedFuel : Math.round(totalDist * 0.12 * 100) / 100;
+          const parsedCost = Number(savedRoute.fuelPhp);
+          const fuelCost   = Number.isFinite(parsedCost) ? parsedCost : Math.round(fuelLiters * 65.50 * 100) / 100;
+
+          const startNode = selectedStart ?? savedPath[0];
+          const destNode  = selectedDest ?? savedPath[savedPath.length - 1];
+
+          displayRouteResults({
+            success: true,
+            reachable: true,
+            start: startNode,
+            start_name: savedRoute.startName || `${rawLocations[startNode].place}`,
+            destination: destNode,
+            destination_name: savedRoute.destName || `${rawLocations[destNode].place}`,
+            total_distance: totalDist,
+            path: savedPath,
+            hops: hops,
+            total_stops: savedPath.length,
+            fuel_liters: fuelLiters,
+            fuel_cost_php: fuelCost,
+            algorithm: 'Saved Route'
+          });
+          return;
+        }
+
+        if (selectedStart !== null && selectedDest !== null) {
+          await calculateRoute();
+        }
+        return;
+      }
+
+      if (preStart && preDest) {
+        const sId = parseInt(preStart);
+        const dId = parseInt(preDest);
+        if (Number.isFinite(sId) && rawLocations[sId]) selectedStart = sId;
+        if (Number.isFinite(dId) && rawLocations[dId]) selectedDest  = dId;
+
+        if (tomSelectStart && selectedStart !== null) tomSelectStart.setValue(selectedStart, true);
+        if (tomSelectDest  && selectedDest  !== null) tomSelectDest.setValue(selectedDest, true);
+        updateUI();
+        refreshGraphHighlights();
+
+        if (selectedStart !== null && selectedDest !== null) {
+          await calculateRoute();
+        }
+      }
     }
 
     // Fetch graph data from backend API or use fallback
@@ -1522,20 +1644,16 @@
         const isPath = currentRoutePath.includes(id);
 
         let color = COLORS.defaultNode;
-        let size = info.size ?? 26;
+        const size = info.size ?? 26;
 
         if (isStart) {
           color = COLORS.startNode;
-          size = 32;
         } else if (isDest) {
           color = COLORS.destNode;
-          size = 32;
         } else if (isWaypoint) {
           color = { background: '#f59e0b', border: '#b45309', highlight: { background: '#fbbf24', border: '#92400e' } };
-          size = 30;
         } else if (isPath) {
           color = COLORS.pathNode;
-          size = 28;
         }
 
         originalNodeSizes.set(id, size);
@@ -1927,24 +2045,6 @@
     // currentRouteData is set by the main app whenever a route is successfully calculated
     let currentRouteData = null;
 
-    // Hook into the existing displayResults function by wrapping it after page load
-    window.addEventListener('DOMContentLoaded', function() {
-      const params = new URLSearchParams(location.search);
-      const preStart = params.get('start');
-      const preDest  = params.get('dest');
-      if (preStart && preDest) {
-        // Wait for initApp to finish, then trigger selection
-        setTimeout(() => {
-          if (window.tomSelectStart && window.tomSelectDest) {
-            tomSelectStart.setValue(preStart);
-            tomSelectDest.setValue(preDest);
-            const btn = document.getElementById('find-route-btn') || document.querySelector('[onclick*="findRoute"]');
-            if (btn) btn.click();
-          }
-        }, 800);
-      }
-    });
-
     function onRouteCalculated(data) {
       currentRouteData = data;
       const saveBtn = document.getElementById('save-route-btn');
@@ -1982,6 +2082,8 @@
         fuelL:     d.fuel_liters,
         fuelPhp:   d.fuel_cost_php,
         path:      d.path,
+        stops:     d.stops || getActiveStopsList(),
+        mode:      d.mode || document.getElementById('route-mode-select')?.value || 'ordered_exact',
       });
       const msgEl = document.getElementById('save-route-msg');
       if (r.ok) {
