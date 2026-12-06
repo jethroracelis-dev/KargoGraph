@@ -31,6 +31,7 @@ try:
         locations_meta,
         adj_list,
         plan_multi_stop_route,
+        add_new_location_with_roads,
         ROUTE_ALGORITHMS,
         MAX_STOPS,
     )
@@ -41,6 +42,7 @@ except Exception as e:
     locations_meta = {}
     adj_list = {}
     plan_multi_stop_route = None
+    add_new_location_with_roads = None
     ROUTE_ALGORITHMS = {}
     MAX_STOPS = 10
 
@@ -156,13 +158,21 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         # Fallback to standard handler
         return super().do_GET()
 
+    def _send_json(self, status_code: int, data: dict):
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        payload = json.dumps(data).encode("utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
 
         if path == "/api/route":
-            content_length = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
             try:
                 params = json.loads(body)
                 mode = params.get("mode", "ordered_exact")
@@ -173,21 +183,29 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
                     dest_id = int(params.get("destination"))
                     stops = [start_id, dest_id]
                 result = self._calculate_route_response(stops, mode=mode)
-
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                payload = json.dumps(result).encode("utf-8")
-                self.send_header("Content-Length", str(len(payload)))
-                self.end_headers()
-                self.wfile.write(payload)
+                self._send_json(200, result)
                 return
             except Exception as e:
-                self.send_response(400)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                error_resp = json.dumps({"error": str(e)}).encode("utf-8")
-                self.send_header("Content-Length", str(len(error_resp)))
-                self.end_headers()
-                self.wfile.write(error_resp)
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/locations":
+            if add_new_location_with_roads is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                new_loc = add_new_location_with_roads(
+                    place=params.get("place"),
+                    x=params.get("x"),
+                    y=params.get("y"),
+                    roads=params.get("roads", []),
+                    persist=True,
+                )
+                self._send_json(201, {"location": new_loc, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
                 return
 
         self.send_error(404, "API endpoint not found")
@@ -298,6 +316,7 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
 
 
 def run_server(port=PORT):
+    
     # Try preferred port, fallback to alternatives if occupied
     for candidate_port in [port, 5001, 5002, 8080]:
         try:

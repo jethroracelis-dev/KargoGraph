@@ -1,4 +1,4 @@
-import json, heapq
+import json, heapq, math
 from pathlib import Path
 from pyvis.network import Network
 # JSON is a way to store a dictionary into a file
@@ -134,6 +134,103 @@ def remove_road(node_a: int, node_b: int):
             or (e.get("from") == node_b and e.get("to") == node_a)
         )
     ]
+
+def _upsert_directed_neighbor(src_id: int, dst_id: int, distance: float):
+    """Inserts or updates a directed edge src_id -> dst_id in both adj_list and locations_meta."""
+    adj_list[src_id] = [(nbr, d) for nbr, d in adj_list.get(src_id, []) if nbr != dst_id]
+    adj_list[src_id].append((dst_id, distance))
+
+    if src_id in locations_meta:
+        meta_neighbors = [
+            nbr for nbr in locations_meta[src_id].get("neighbors", []) if int(nbr[0]) != dst_id
+        ]
+        meta_neighbors.append([dst_id, distance])
+        locations_meta[src_id]["neighbors"] = meta_neighbors
+
+def save_graph_data(file_path=None):
+    """Persists the current locations_meta graph to locations.json."""
+    target_path = Path(file_path) if file_path else _DATA_FILE
+    serialized = {}
+    for node_id in sorted(locations_meta.keys()):
+        info = locations_meta[node_id]
+        serialized[str(node_id)] = {
+            "place": [info["place"], info["x"], info["y"]],
+            "neighbors": [[int(nbr[0]), float(nbr[1])] for nbr in info.get("neighbors", [])],
+        }
+    with open(target_path, "w", encoding="utf-8") as file:
+        json.dump(serialized, file, indent=2)
+
+def add_new_location_with_roads(place: str, x: float, y: float, roads: list = None, persist: bool = True):
+    """Adds a new location node and connects it to existing neighboring nodes."""
+    place_clean = str(place or "").strip()
+    if not place_clean:
+        raise ValueError("Location name is required.")
+
+    try:
+        x_val = float(x)
+        y_val = float(y)
+    except (TypeError, ValueError):
+        raise ValueError("Valid numeric latitude (x) and longitude (y) coordinates are required.")
+
+    if not (math.isfinite(x_val) and math.isfinite(y_val)):
+        raise ValueError("Coordinates must be finite numbers.")
+
+    validated_roads = []
+    for idx, road in enumerate(roads or []):
+        if not isinstance(road, dict):
+            raise ValueError(f"Road entry #{idx + 1} must be an object.")
+        try:
+            nbr_id = int(road.get("neighbor_id"))
+        except (TypeError, ValueError):
+            raise ValueError(f"Road entry #{idx + 1} has an invalid neighbor ID.")
+        if nbr_id not in locations_meta:
+            raise ValueError(f"Neighbor node {nbr_id} does not exist on the graph.")
+
+        try:
+            dist_val = round(float(road.get("distance")), 6)
+        except (TypeError, ValueError):
+            raise ValueError(f"Road entry #{idx + 1} requires a valid numeric distance.")
+        if not math.isfinite(dist_val) or dist_val <= 0:
+            raise ValueError(f"Road entry #{idx + 1} distance must be greater than 0.")
+
+        direction = str(road.get("direction", "bidirectional")).strip().lower()
+        if direction not in ("bidirectional", "outgoing", "incoming"):
+            raise ValueError(f"Road entry #{idx + 1} has invalid direction '{direction}'.")
+
+        validated_roads.append((nbr_id, dist_val, direction))
+
+    new_id = max(locations_meta.keys(), default=0) + 1
+    locations_meta[new_id] = {
+        "id": new_id,
+        "place": place_clean,
+        "x": x_val,
+        "y": y_val,
+        "size": DEFAULT_NODE_SIZE,
+        "neighbors": [],
+    }
+    adj_list[new_id] = []
+
+    for nbr_id, dist_val, direction in validated_roads:
+        if direction in ("bidirectional", "outgoing"):
+            _upsert_directed_neighbor(new_id, nbr_id, dist_val)
+        if direction in ("bidirectional", "incoming"):
+            _upsert_directed_neighbor(nbr_id, new_id, dist_val)
+
+    add_location(new_id, place_clean, x_val, y_val, size=DEFAULT_NODE_SIZE)
+    graph.edges.clear()
+    for node_a, node_b, dist, shorter_dist, bidirectional in _build_display_edges():
+        add_road(
+            node_a,
+            node_b,
+            dist,
+            length=round(shorter_dist * EDGE_LENGTH_SCALE, 2),
+            bidirectional=bidirectional,
+        )
+
+    if persist:
+        save_graph_data()
+
+    return locations_meta[new_id]
 
 
 

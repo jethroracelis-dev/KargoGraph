@@ -45,8 +45,9 @@
         <span class="text-xs font-black tracking-widest text-sky-600 uppercase">CPE 3104 / CPE 411 Project Documentation</span>
         <h1 class="brand-title text-3xl font-black text-brand-900 uppercase mt-1">About KargoGraph</h1>
         <p class="text-slate-600 text-sm mt-2 max-w-2xl">
-          An interactive, data structure-driven logistics pathfinding platform engineered to solve
-          real-world distribution challenges through Dijkstra's shortest path algorithm.
+          An interactive, logistics pathfinding platform engineered to solve
+          real-world distribution challenges through Dijkstra's shortest path
+          algorithm and its variations.
         </p>
       </div>
 
@@ -58,16 +59,25 @@
           <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           </div>
-          <h2 class="text-lg font-bold text-brand-900">Dijkstra's Shortest Path Algorithm</h2>
+          <h2 class="text-lg font-bold text-brand-900">Dijkstra's Shortest Path &amp; Mixed Graph</h2>
           <p class="text-xs text-slate-600 leading-relaxed">
-            The core engine uses Dijkstra's greedy pathfinding with a binary Min-Heap Priority Queue to
-            find optimal routes in <code class="bg-slate-100 px-1 py-0.5 rounded text-brand-900 font-bold">O((V + E) log V)</code>
+            The core engine uses Dijkstra's greedy pathfinding with a binary Min-Heap Priority Queue on a
+            <strong>mixed weighted graph</strong> to find optimal routes in
+            <code class="bg-slate-100 px-1 py-0.5 rounded text-brand-900 font-bold">O((V + E) log V)</code>
             time. Edge relaxation dynamically updates tentative distances across delivery nodes until the
             destination is reached.
           </p>
+          <div class="bg-sky-50/70 p-3 rounded-xl border border-sky-100 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-brand-900">Solving One-Way vs. Two-Way Road Complexity:</strong>
+            Real-world logistics networks mix one-way streets and two-way highways. Existing apps that
+            oversimplify roads as purely undirected—or handle directionality inconsistently—can suggest
+            illegal turns or awkward detours. KargoGraph's mixed weighted adjacency list models
+            directed (one-way) and bidirectional (two-way) edges natively with exact distance weights,
+            ensuring every computed route obeys real traffic flow.
+          </div>
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-700 space-y-1">
-            <div>&bull; <strong>Graph Type:</strong> Weighted Undirected Adjacency List</div>
-            <div>&bull; <strong>Data:</strong> JSON location nodes &amp; coordinates</div>
+            <div>&bull; <strong>Graph Type:</strong> Mixed Weighted Adjacency List (Directed &amp; Undirected)</div>
+            <div>&bull; <strong>Data:</strong> JSON location nodes, coordinates &amp; directional roads</div>
             <div>&bull; <strong>Fuel Rate:</strong> 0.12 L/km (light-medium freight)</div>
           </div>
         </div>
@@ -84,7 +94,7 @@
           <div class="space-y-2 text-xs">
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
               <span class="font-bold text-slate-800">Ayap</span>
-              <span class="text-slate-500">Backend &amp; Algorithm Logic</span>
+              <span class="text-slate-500">Dataset Curation &amp; Integration</span>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
               <span class="font-bold text-slate-800">Lastimozo</span>
@@ -92,11 +102,82 @@
             </div>
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
               <span class="font-bold text-slate-800">Racelis</span>
-              <span class="text-slate-500">Dataset Curation &amp; Integration</span>
+              <span class="text-slate-500">Backend &amp; Algorithm Logic</span>
             </div>
           </div>
         </div>
 
+      </div>
+
+      <!-- Algorithm Variations -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-brand-900">Dijkstra Algorithm Variations</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              KargoGraph supports four multi-stop routing strategies across ordered and unordered delivery schedules.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- Sequential Dijkstra -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-brand-900">Sequential Dijkstra</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-sky-100 text-sky-700">Ordered &middot; Exact</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Computes the guaranteed shortest route through a fixed sequence of stops by running
+              standard Dijkstra leg-by-leg from each stop to the next and stitching the paths together.
+              Ideal when delivery order is strictly constrained.
+            </p>
+          </div>
+
+          <!-- Sequential Nearest-Neighbor Dijkstra -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-brand-900">Sequential Nearest-Neighbor Dijkstra</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-700">Ordered &middot; Estimated</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Follows the specified stop order using a greedy best-first search per leg, prioritizing
+              neighbors closest to the leg's destination by straight-line coordinate distance (falling
+              back to edge weight when coordinates are unavailable). Explores fewer nodes for faster
+              estimates, without guaranteeing global optimality.
+            </p>
+          </div>
+
+          <!-- Branch & Bound TSP -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-brand-900">Branch &amp; Bound TSP</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-700">Unordered &middot; Exact</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Finds the exact shortest route from the origin through all unordered stops. It precomputes
+              shortest-path distances between every pair of stops using Dijkstra, then searches visit
+              orders while pruning branches whose current cost plus an admissible lower bound
+              (minimum incoming costs to remaining stops) cannot improve on the best route found.
+            </p>
+          </div>
+
+          <!-- Nearest-Neighbor Dijkstra -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-brand-900">Nearest-Neighbor Dijkstra</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-violet-100 text-violet-700">Unordered &middot; Estimated</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Builds an unordered multi-stop route greedily: from the current stop, it runs Dijkstra to
+              measure shortest-path distances to all remaining stops, selects the closest unvisited
+              stop, and repeats until every destination is covered. Fast and practical for larger stop
+              lists.
+            </p>
+          </div>
+
+        </div>
       </div>
 
       <!-- CTA footer bar -->

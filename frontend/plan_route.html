@@ -154,7 +154,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       
       <!-- ================= 1. DEDICATED GRAPH CONTAINER (DISPLAYS FIRST ON VERTICAL SCREENS) ================= -->
-      <section class="lg:col-span-7 xl:col-span-8 flex flex-col lg:sticky lg:top-20 z-10">
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col space-y-6">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[60vh] min-h-[480px] lg:h-[calc(100vh-6.5rem)] lg:min-h-[700px] relative">
           
           <!-- Graph Container Toolbar -->
@@ -240,6 +240,67 @@
           </div>
 
         </div>
+
+        <!-- ================= ADD NEW LOCATION & ROADS SECTION (UNDER MAP) ================= -->
+        <div id="add-location-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-brand-900 uppercase tracking-wide">Add New Location to Graph</h3>
+                <p class="text-xs text-slate-500">Add a missing location and define one-way or two-way roads to existing neighbors.</p>
+              </div>
+            </div>
+          </div>
+
+          <form id="add-location-form" onsubmit="submitNewLocation(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-6">
+                <label for="new-loc-name" class="block text-xs font-bold text-slate-700 mb-1">Location Name</label>
+                <input id="new-loc-name" type="text" required placeholder="e.g., SM City Lipa"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-white text-slate-800">
+              </div>
+              <div class="sm:col-span-3">
+                <label for="new-loc-lat" class="block text-xs font-bold text-slate-700 mb-1">Latitude (X)</label>
+                <input id="new-loc-lat" type="number" step="any" required placeholder="e.g., 13.9415"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-white text-slate-800">
+              </div>
+              <div class="sm:col-span-3">
+                <label for="new-loc-lng" class="block text-xs font-bold text-slate-700 mb-1">Longitude (Y)</label>
+                <input id="new-loc-lng" type="number" step="any" required placeholder="e.g., 121.1620"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-white text-slate-800">
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700">Roads to Existing Neighbors</label>
+                <button type="button" onclick="addNewRoadRow()"
+                  class="text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                  + Add Road
+                </button>
+              </div>
+              <div id="new-roads-list" class="space-y-2"></div>
+              <p class="text-[11px] text-slate-400">
+                Tip: If you enter Latitude &amp; Longitude first, selecting a neighbor auto-estimates straight-line distance in km (editable).
+              </p>
+            </div>
+
+            <div id="add-location-status" class="hidden text-xs px-3 py-2 rounded-lg font-medium"></div>
+
+            <div class="flex justify-end pt-1">
+              <button id="add-location-submit-btn" type="submit"
+                class="px-4 py-2 bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer active:scale-95">
+                Add Location to Graph
+              </button>
+            </div>
+          </form>
+        </div>
       </section>
 
       <!-- ================= 2. CONTROLS & ROUTE DETAILS (DISPLAYS SECOND ON VERTICAL SCREENS) ================= -->
@@ -260,7 +321,7 @@
               Fuel-Efficient Logistics Route Planner
             </p>
             <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-              Find the most fuel-efficient route between logistics hubs using Dijkstra’s Shortest Path Algorithm on directed weighted graphs.
+              Find the most fuel-efficient route between logistics hubs and stores using Dijkstra’s Shortest Path Algorithm on mixed weighted graphs. Supports both ordered and unordered stops!
             </p>
           </div>
         </div>
@@ -284,7 +345,7 @@
               <button id="mode-stop-btn" onclick="setSelectMode('stop')" 
                 class="px-2.5 py-1 rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span>+ Stop</span>
+                <span>Stops</span>
               </button>
               <button id="mode-dest-btn" onclick="setSelectMode('dest')" 
                 class="px-2.5 py-1 rounded-md transition-all duration-150 text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
@@ -484,7 +545,7 @@
           <!-- Path Breadcrumbs / Timeline -->
           <div class="mt-4">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2">
-              <span>Step-by-Step Waypoints:</span>
+              <span>Waypoints:</span>
               <span id="res-hops-count" class="text-[11px] text-slate-500">0 Stops (0 Legs)</span>
             </div>
 
@@ -791,6 +852,7 @@
     async function initApp() {
       await loadGraph();
       initTomSelect();
+      initAddLocationSection();
       updateUI();
       resetResultsCard();
       // Setup ResizeObserver for responsive full-height canvas
@@ -1924,6 +1986,194 @@
     }
 
     window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSaveRouteModal(); });
+
+    // ================= ADD NEW LOCATION & ROADS =================
+    function initAddLocationSection() {
+      const list = document.getElementById('new-roads-list');
+      if (!list) return;
+      list.innerHTML = '';
+      addNewRoadRow();
+    }
+
+    function getSortedLocationEntries() {
+      return Object.entries(rawLocations || {})
+        .map(([idStr, info]) => ({ id: parseInt(idStr), info }))
+        .sort((a, b) => (a.info.place || '').localeCompare(b.info.place || ''));
+    }
+
+    function buildNeighborOptionsHtml(selectedVal = '') {
+      const entries = getSortedLocationEntries();
+      const opts = ['<option value="">Select existing neighbor...</option>'];
+      for (const { id, info } of entries) {
+        const sel = String(id) === String(selectedVal) ? ' selected' : '';
+        const safeName = String(info.place || `Node ${id}`)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        opts.push(`<option value="${id}"${sel}>${safeName} (Node ${id})</option>`);
+      }
+      return opts.join('');
+    }
+
+    function populateNeighborSelects() {
+      document.querySelectorAll('#new-roads-list .road-neighbor-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = buildNeighborOptionsHtml(prev);
+      });
+    }
+
+    function estimateHaversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.max(0.05, Number((R * c).toFixed(2)));
+    }
+
+    function onRoadNeighborChange(selectEl) {
+      const row = selectEl.closest('.new-road-row');
+      if (!row) return;
+      const distInput = row.querySelector('.road-distance-input');
+      const nbrId = parseInt(selectEl.value);
+      const lat = parseFloat(document.getElementById('new-loc-lat').value);
+      const lng = parseFloat(document.getElementById('new-loc-lng').value);
+      if (!distInput.value && nbrId && rawLocations[nbrId] && Number.isFinite(lat) && Number.isFinite(lng)) {
+        const nbr = rawLocations[nbrId];
+        if (nbr.x != null && nbr.y != null) {
+          distInput.value = estimateHaversineKm(lat, lng, Number(nbr.x), Number(nbr.y));
+        }
+      }
+    }
+
+    function addNewRoadRow() {
+      const list = document.getElementById('new-roads-list');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'new-road-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+      row.innerHTML = `
+        <div class="sm:col-span-5">
+          <select class="road-neighbor-select w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" onchange="onRoadNeighborChange(this)">
+            ${buildNeighborOptionsHtml()}
+          </select>
+        </div>
+        <div class="sm:col-span-4">
+          <select class="road-direction-select w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="bidirectional">Two-Way (↔)</option>
+            <option value="outgoing">One-Way Out (New → Neighbor)</option>
+            <option value="incoming">One-Way In (Neighbor → New)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <input type="number" step="0.01" min="0.01" placeholder="km"
+            class="road-distance-input w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <div class="sm:col-span-1 flex justify-end">
+          <button type="button" onclick="removeNewRoadRow(this)" title="Remove road"
+            class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer font-bold">
+            &times;
+          </button>
+        </div>
+      `;
+      list.appendChild(row);
+    }
+
+    function removeNewRoadRow(btn) {
+      const list = document.getElementById('new-roads-list');
+      if (!list) return;
+      const row = btn.closest('.new-road-row');
+      if (list.children.length > 1 && row) {
+        row.remove();
+      } else if (row) {
+        row.querySelector('.road-neighbor-select').value = '';
+        row.querySelector('.road-direction-select').value = 'bidirectional';
+        row.querySelector('.road-distance-input').value = '';
+      }
+    }
+
+    function setAddLocationStatus(message, isError = false) {
+      const el = document.getElementById('add-location-status');
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError
+        ? 'text-xs px-3 py-2 rounded-lg font-medium bg-rose-50 text-rose-800 border border-rose-200'
+        : 'text-xs px-3 py-2 rounded-lg font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+      el.classList.remove('hidden');
+    }
+
+    async function submitNewLocation(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('new-loc-name');
+      const latInput = document.getElementById('new-loc-lat');
+      const lngInput = document.getElementById('new-loc-lng');
+      const submitBtn = document.getElementById('add-location-submit-btn');
+
+      const place = nameInput.value.trim();
+      const x = parseFloat(latInput.value);
+      const y = parseFloat(lngInput.value);
+
+      if (!place || !Number.isFinite(x) || !Number.isFinite(y)) {
+        setAddLocationStatus('Please enter a valid location name and numeric coordinates.', true);
+        return;
+      }
+
+      const roads = [];
+      const rows = document.querySelectorAll('#new-roads-list .new-road-row');
+      for (const row of rows) {
+        const nbrRaw = row.querySelector('.road-neighbor-select').value;
+        const dir = row.querySelector('.road-direction-select').value;
+        const distRaw = row.querySelector('.road-distance-input').value;
+
+        if (!nbrRaw && !distRaw) continue;
+        const neighborId = parseInt(nbrRaw);
+        const distance = parseFloat(distRaw);
+        if (!neighborId || !Number.isFinite(distance) || distance <= 0) {
+          setAddLocationStatus('Each defined road must have a selected neighbor and a distance greater than 0 km.', true);
+          return;
+        }
+        roads.push({ neighbor_id: neighborId, direction: dir, distance });
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Adding...';
+
+      try {
+        const res = await fetch('/api/locations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ place, x, y, roads })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setAddLocationStatus(data.error || 'Failed to add location.', true);
+          return;
+        }
+
+        if (data.graph && data.graph.locations) {
+          graphData = data.graph;
+          rawLocations = data.graph.locations;
+          renderVisNetwork(data.graph.nodes, data.graph.edges);
+          initTomSelect();
+        }
+
+        nameInput.value = '';
+        latInput.value = '';
+        lngInput.value = '';
+        initAddLocationSection();
+        setAddLocationStatus(
+          `✓ Added "${data.location.place}" (Node ${data.location.id}) with ${roads.length} road connection(s).`
+        );
+      } catch (err) {
+        setAddLocationStatus('Unable to reach backend server (/api/locations). Make sure app.py is running.', true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Add Location to Graph';
+      }
+    }
   </script>
 
 </body>
