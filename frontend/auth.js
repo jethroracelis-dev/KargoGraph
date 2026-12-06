@@ -129,6 +129,8 @@ const KGAuth = {
       fuelL:     routeObj.fuelL,
       fuelPhp:   routeObj.fuelPhp,
       path:      routeObj.path || [],
+      stops:     routeObj.stops || [],
+      mode:      routeObj.mode || "ordered_exact",
       savedAt:   new Date().toLocaleString("en-PH"),
     };
     routes.unshift(entry);

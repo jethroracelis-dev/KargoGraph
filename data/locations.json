@@ -1,522 +1,2704 @@
 {
   "1": {
-    "place": ["The Outlets at LIMA Estate", 14.009413, 121.168496],
-    "neighbors": [[2,2.1]]
+    "place": [
+      "The Outlets at LIMA Estate",
+      14.009413,
+      121.168496
+    ],
+    "neighbors": [
+      [
+        2,
+        2.1
+      ]
+    ]
   },
   "2": {
-    "place": ["A4k's Grocery", 14.002616, 121.16658],
-    "neighbors": [[1,2.1],[3,0.2]]
+    "place": [
+      "A4k's Grocery",
+      14.002616,
+      121.16658
+    ],
+    "neighbors": [
+      [
+        1,
+        2.1
+      ],
+      [
+        3,
+        0.2
+      ]
+    ]
   },
   "3": {
-    "place": ["Alfamart Store Brgy. Bugtong", 14.000794, 121.166884],
-    "neighbors": [[2,0.2],[4,0.29]]
+    "place": [
+      "Alfamart Store Brgy. Bugtong",
+      14.000794,
+      121.166884
+    ],
+    "neighbors": [
+      [
+        2,
+        0.2
+      ],
+      [
+        4,
+        0.29
+      ]
+    ]
   },
   "4": {
-    "place": ["Uncle John's", 13.998297, 121.16749],
-    "neighbors": [[3,0.29],[5,0.35]]
+    "place": [
+      "Uncle John's",
+      13.998297,
+      121.16749
+    ],
+    "neighbors": [
+      [
+        3,
+        0.29
+      ],
+      [
+        5,
+        0.35
+      ]
+    ]
   },
   "5": {
-    "place": ["Wilcon Depot (Lipa, Batangas)", 13.995893, 121.167985],
-    "neighbors": [[4,0.35],[6,0.2]]
+    "place": [
+      "Wilcon Depot (Lipa, Batangas)",
+      13.995893,
+      121.167985
+    ],
+    "neighbors": [
+      [
+        4,
+        0.35
+      ],
+      [
+        6,
+        0.2
+      ]
+    ]
   },
   "6": {
-    "place": ["Sanrice Minimart", 13.993702, 121.168135],
-    "neighbors": [[5,0.2],[7,0.95]]
+    "place": [
+      "Sanrice Minimart",
+      13.993702,
+      121.168135
+    ],
+    "neighbors": [
+      [
+        5,
+        0.2
+      ],
+      [
+        7,
+        0.95
+      ]
+    ]
   },
   "7": {
-    "place": ["SOUTHERNS TWIN SUPERMART 3", 13.98511, 121.168033],
-    "neighbors": [[6,0.95],[8,0.23]]
+    "place": [
+      "SOUTHERNS TWIN SUPERMART 3",
+      13.98511,
+      121.168033
+    ],
+    "neighbors": [
+      [
+        6,
+        0.95
+      ],
+      [
+        8,
+        0.23
+      ]
+    ]
   },
   "8": {
-    "place": ["DALI Everyday Grocery - Lipa - J.P. Laurel", 13.983089, 121.16798],
-    "neighbors": [[7,0.23],[9,1.5]]
+    "place": [
+      "DALI Everyday Grocery - Lipa - J.P. Laurel",
+      13.983089,
+      121.16798
+    ],
+    "neighbors": [
+      [
+        7,
+        0.23
+      ],
+      [
+        9,
+        1.5
+      ]
+    ]
   },
   "9": {
-    "place": ["Levitown", 13.970292, 121.166023],
-    "neighbors": [[8,1.5],[10,0.26],[11,0.2]]
+    "place": [
+      "Levitown",
+      13.970292,
+      121.166023
+    ],
+    "neighbors": [
+      [
+        8,
+        1.5
+      ],
+      [
+        10,
+        0.26
+      ],
+      [
+        11,
+        0.2
+      ]
+    ]
   },
   "10": {
-    "place": ["S&R Membership Shopping", 13.970308, 121.164501],
-    "neighbors": [[9,0.26]]
+    "place": [
+      "S&R Membership Shopping",
+      13.970308,
+      121.164501
+    ],
+    "neighbors": [
+      [
+        9,
+        0.26
+      ]
+    ]
   },
   "11": {
-    "place": ["CitiHardware Lipa", 13.969495, 121.166226],
-    "neighbors": [[9,0.2],[12,1.3]]
+    "place": [
+      "CitiHardware Lipa",
+      13.969495,
+      121.166226
+    ],
+    "neighbors": [
+      [
+        9,
+        0.2
+      ],
+      [
+        12,
+        1.3
+      ]
+    ]
   },
   "12": {
-    "place": ["Herminio Hipolito's Hardware & Construction Supply", 13.960772, 121.167475],
-    "neighbors": [[11,1.3],[13,0.25]]
+    "place": [
+      "Herminio Hipolito's Hardware & Construction Supply",
+      13.960772,
+      121.167475
+    ],
+    "neighbors": [
+      [
+        11,
+        1.3
+      ],
+      [
+        13,
+        0.25
+      ]
+    ]
   },
   "13": {
-    "place": ["FIESTA MALL", 13.961523, 121.169431],
-    "neighbors": [[12,0.25]]
+    "place": [
+      "FIESTA MALL",
+      13.961523,
+      121.169431
+    ],
+    "neighbors": [
+      [
+        12,
+        0.25
+      ]
+    ]
   },
   "14": {
-    "place": ["SM City Lipa", 13.954509, 121.163386],
-    "neighbors": [[11,2.2],[42,0.2]]
+    "place": [
+      "SM City Lipa",
+      13.954509,
+      121.163386
+    ],
+    "neighbors": [
+      [
+        11,
+        2.2
+      ],
+      [
+        42,
+        0.2
+      ]
+    ]
   },
   "15": {
-    "place": ["Mandaue Foam - Lipa Branch", 13.954111, 121.165789],
-    "neighbors": [[11,1.8],[16,0.35],[17,1],[42,0.65]]
+    "place": [
+      "Mandaue Foam - Lipa Branch",
+      13.954111,
+      121.165789
+    ],
+    "neighbors": [
+      [
+        11,
+        1.8
+      ],
+      [
+        16,
+        0.35
+      ],
+      [
+        17,
+        1.0
+      ],
+      [
+        42,
+        0.65
+      ]
+    ]
   },
   "16": {
-    "place": ["DALI Everyday Grocery - Lipa - City Park", 13.952379, 121.166812],
-    "neighbors": [[15,0.35]]
+    "place": [
+      "DALI Everyday Grocery - Lipa - City Park",
+      13.952379,
+      121.166812
+    ],
+    "neighbors": [
+      [
+        15,
+        0.35
+      ]
+    ]
   },
   "17": {
-    "place": ["DALI Everyday Grocery - Lipa - Sabang", 13.945141, 121.166537],
-    "neighbors": [[15,1],[18,0.13]]
+    "place": [
+      "DALI Everyday Grocery - Lipa - Sabang",
+      13.945141,
+      121.166537
+    ],
+    "neighbors": [
+      [
+        15,
+        1.0
+      ],
+      [
+        18,
+        0.13
+      ]
+    ]
   },
   "18": {
-    "place": ["Puregold Lipa", 13.944109, 121.166972],
-    "neighbors": [[17,0.13],[19,0.55],[69,1.1]]
+    "place": [
+      "Puregold Lipa",
+      13.944109,
+      121.166972
+    ],
+    "neighbors": [
+      [
+        17,
+        0.13
+      ],
+      [
+        19,
+        0.55
+      ],
+      [
+        69,
+        1.1
+      ]
+    ]
   },
   "19": {
-    "place": ["Vitongs Shopping Center", 13.941811, 121.164036],
-    "neighbors": [[18,0.55],[20,0.4]]
+    "place": [
+      "Vitongs Shopping Center",
+      13.941811,
+      121.164036
+    ],
+    "neighbors": [
+      [
+        18,
+        0.55
+      ],
+      [
+        20,
+        0.4
+      ]
+    ]
   },
   "20": {
-    "place": ["Southstar Drug Lipa CM Recto", 13.941592, 121.163456],
-    "neighbors": [[19,0.08],[21,0.22],[22,0.29],[69,0.65]]
+    "place": [
+      "Southstar Drug Lipa CM Recto",
+      13.941592,
+      121.163456
+    ],
+    "neighbors": [
+      [
+        19,
+        0.08
+      ],
+      [
+        21,
+        0.22
+      ],
+      [
+        22,
+        0.29
+      ],
+      [
+        69,
+        0.65
+      ]
+    ]
   },
   "21": {
-    "place": ["NOVO Department Store", 13.941722, 121.162144],
-    "neighbors": [[20,0.5],[23,0.12],[24,0.17],[36,0.15]]
+    "place": [
+      "NOVO Department Store",
+      13.941722,
+      121.162144
+    ],
+    "neighbors": [
+      [
+        20,
+        0.5
+      ],
+      [
+        23,
+        0.12
+      ],
+      [
+        24,
+        0.17
+      ],
+      [
+        36,
+        0.15
+      ]
+    ]
   },
   "22": {
-    "place": ["Pandayan Bookshop Lipa", 13.940831, 121.161257],
-    "neighbors": [[20,1.1],[34,0.16],[37,0.35]]
+    "place": [
+      "Pandayan Bookshop Lipa",
+      13.940831,
+      121.161257
+    ],
+    "neighbors": [
+      [
+        20,
+        1.1
+      ],
+      [
+        34,
+        0.16
+      ],
+      [
+        37,
+        0.35
+      ]
+    ]
   },
   "23": {
-    "place": ["Newstar Shopping Mart - Lipa", 13.942065, 121.161601],
-    "neighbors": [[21,0.3],[36,0.03],[24,0.03]]
+    "place": [
+      "Newstar Shopping Mart - Lipa",
+      13.942065,
+      121.161601
+    ],
+    "neighbors": [
+      [
+        21,
+        0.3
+      ],
+      [
+        36,
+        0.03
+      ],
+      [
+        24,
+        0.03
+      ]
+    ]
   },
   "24": {
-    "place": ["Southern's Twin Supermarket I P. Torres Branch", 13.94322, 121.161791],
-    "neighbors": [[21,0.55],[25,0.45],[32,0.45],[31,0.55],[23,0.4]]
+    "place": [
+      "Southern's Twin Supermarket I P. Torres Branch",
+      13.94322,
+      121.161791
+    ],
+    "neighbors": [
+      [
+        21,
+        0.55
+      ],
+      [
+        25,
+        0.45
+      ],
+      [
+        32,
+        0.45
+      ],
+      [
+        31,
+        0.55
+      ],
+      [
+        23,
+        0.4
+      ]
+    ]
   },
   "25": {
-    "place": ["Tagumpay Mini-Mart", 13.943734, 121.161626],
-    "neighbors": [[24,0.5],[32,0.6],[26,0.6]]
+    "place": [
+      "Tagumpay Mini-Mart",
+      13.943734,
+      121.161626
+    ],
+    "neighbors": [
+      [
+        24,
+        0.5
+      ],
+      [
+        32,
+        0.6
+      ],
+      [
+        26,
+        0.6
+      ]
+    ]
   },
   "26": {
-    "place": ["TMM Meat Supply", 13.94403, 121.16146],
-    "neighbors": [[25,0.5],[27,0.09]]
+    "place": [
+      "TMM Meat Supply",
+      13.94403,
+      121.16146
+    ],
+    "neighbors": [
+      [
+        25,
+        0.5
+      ],
+      [
+        27,
+        0.09
+      ]
+    ]
   },
   "27": {
-    "place": ["DALI Everyday Grocery - Lipa Market", 13.94484, 121.160998],
-    "neighbors": [[26,0.45],[28,0.12],[43,0.45]]
+    "place": [
+      "DALI Everyday Grocery - Lipa Market",
+      13.94484,
+      121.160998
+    ],
+    "neighbors": [
+      [
+        26,
+        0.45
+      ],
+      [
+        28,
+        0.12
+      ],
+      [
+        43,
+        0.45
+      ]
+    ]
   },
   "28": {
-    "place": ["B. Alvarez Frozen Depot", 13.944199, 121.16037],
-    "neighbors": [[27,0.4],[29,0.06]]
+    "place": [
+      "B. Alvarez Frozen Depot",
+      13.944199,
+      121.16037
+    ],
+    "neighbors": [
+      [
+        27,
+        0.4
+      ],
+      [
+        29,
+        0.06
+      ]
+    ]
   },
   "29": {
-    "place": ["TD Mart Traders Inc.", 13.94366, 121.160293],
-    "neighbors": [[28,0.45],[30,0.01],[31,0.07],[33,0.11]]
+    "place": [
+      "TD Mart Traders Inc.",
+      13.94366,
+      121.160293
+    ],
+    "neighbors": [
+      [
+        28,
+        0.45
+      ],
+      [
+        30,
+        0.01
+      ],
+      [
+        31,
+        0.07
+      ],
+      [
+        33,
+        0.11
+      ]
+    ]
   },
   "30": {
-    "place": ["Tommy and Doyet Trading", 13.94371, 121.160244],
-    "neighbors": [[29,0.01]]
+    "place": [
+      "Tommy and Doyet Trading",
+      13.94371,
+      121.160244
+    ],
+    "neighbors": [
+      [
+        29,
+        0.01
+      ]
+    ]
   },
   "31": {
-    "place": ["Don-Don & Lita Rice Store", 13.943466, 121.160723],
-    "neighbors": [[29,0.4],[32,0.13],[24,0.7],[33,0.11]]
+    "place": [
+      "Don-Don & Lita Rice Store",
+      13.943466,
+      121.160723
+    ],
+    "neighbors": [
+      [
+        29,
+        0.4
+      ],
+      [
+        32,
+        0.13
+      ],
+      [
+        24,
+        0.7
+      ],
+      [
+        33,
+        0.11
+      ]
+    ]
   },
   "32": {
-    "place": ["Lipa City Public Market", 13.943471, 121.161122],
-    "neighbors": [[24,0.55],[25,0.05],[31,0.13],[33,0.14]]
+    "place": [
+      "Lipa City Public Market",
+      13.943471,
+      121.161122
+    ],
+    "neighbors": [
+      [
+        24,
+        0.55
+      ],
+      [
+        25,
+        0.05
+      ],
+      [
+        31,
+        0.13
+      ],
+      [
+        33,
+        0.14
+      ]
+    ]
   },
   "33": {
-    "place": ["Lipa Sampaguita Mart", 13.942812, 121.160489],
-    "neighbors": [[29,1.1],[31,0.9],[32,0.8],[34,0.55]]
+    "place": [
+      "Lipa Sampaguita Mart",
+      13.942812,
+      121.160489
+    ],
+    "neighbors": [
+      [
+        29,
+        1.1
+      ],
+      [
+        31,
+        0.9
+      ],
+      [
+        32,
+        0.8
+      ],
+      [
+        34,
+        0.55
+      ]
+    ]
   },
   "34": {
-    "place": ["Lipa City Hardware", 13.942281, 121.160759],
-    "neighbors": [[33,0.9],[35,0.7],[22,0.35],[36,0.7]]
+    "place": [
+      "Lipa City Hardware",
+      13.942281,
+      121.160759
+    ],
+    "neighbors": [
+      [
+        33,
+        0.9
+      ],
+      [
+        35,
+        0.7
+      ],
+      [
+        22,
+        0.35
+      ],
+      [
+        36,
+        0.7
+      ]
+    ]
   },
   "35": {
-    "place": ["JCN Commercials", 13.942181, 121.161097],
-    "neighbors": [[34,0.07],[36,0.65]]
+    "place": [
+      "JCN Commercials",
+      13.942181,
+      121.161097
+    ],
+    "neighbors": [
+      [
+        34,
+        0.07
+      ],
+      [
+        36,
+        0.65
+      ]
+    ]
   },
   "36": {
-    "place": ["Southern's Twin Supermart 2", 13.942256, 121.161284],
-    "neighbors": [[34,0.4],[35,0.45],[23,0.4],[21,0.29]]
+    "place": [
+      "Southern's Twin Supermart 2",
+      13.942256,
+      121.161284
+    ],
+    "neighbors": [
+      [
+        34,
+        0.4
+      ],
+      [
+        35,
+        0.45
+      ],
+      [
+        23,
+        0.4
+      ],
+      [
+        21,
+        0.29
+      ]
+    ]
   },
   "37": {
-    "place": ["Dilao Shopping Center", 13.940423, 121.160313],
-    "neighbors": [[22,0.12],[38,1.2],[41,1.2]]
+    "place": [
+      "Dilao Shopping Center",
+      13.940423,
+      121.160313
+    ],
+    "neighbors": [
+      [
+        22,
+        0.12
+      ],
+      [
+        38,
+        1.2
+      ],
+      [
+        41,
+        1.2
+      ]
+    ]
   },
   "38": {
-    "place": ["DALI Everyday Grocery - Lipa - MK Lina", 13.939686, 121.156857],
-    "neighbors": [[37,0.4],[39,1.4]]
+    "place": [
+      "DALI Everyday Grocery - Lipa - MK Lina",
+      13.939686,
+      121.156857
+    ],
+    "neighbors": [
+      [
+        37,
+        0.4
+      ],
+      [
+        39,
+        1.4
+      ]
+    ]
   },
   "39": {
-    "place": ["L D R Store Food House", 13.938577, 121.154196],
-    "neighbors": [[38,0.29],[41,0.29],[40,2],[44,1.4],[45,1.6]]
+    "place": [
+      "L D R Store Food House",
+      13.938577,
+      121.154196
+    ],
+    "neighbors": [
+      [
+        38,
+        0.29
+      ],
+      [
+        41,
+        0.29
+      ],
+      [
+        40,
+        2.0
+      ],
+      [
+        44,
+        1.4
+      ],
+      [
+        45,
+        1.6
+      ]
+    ]
   },
   "40": {
-    "place": ["Norma Store", 13.936175, 121.153547],
-    "neighbors": [[39,0.3]]
+    "place": [
+      "Norma Store",
+      13.936175,
+      121.153547
+    ],
+    "neighbors": [
+      [
+        39,
+        0.3
+      ]
+    ]
   },
   "41": {
-    "place": ["DALI Everyday Grocery - Lipa - Morada", 13.941064, 121.156688],
-    "neighbors": [[37,1.3],[39,1.4]]
+    "place": [
+      "DALI Everyday Grocery - Lipa - Morada",
+      13.941064,
+      121.156688
+    ],
+    "neighbors": [
+      [
+        37,
+        1.3
+      ],
+      [
+        39,
+        1.4
+      ]
+    ]
   },
   "42": {
-    "place": ["Maquiling Builders Depot - Lipa Branch", 13.951999, 121.161911],
-    "neighbors": [[14,0.2],[15,0.65],[43,2.2],[118,1]]
+    "place": [
+      "Maquiling Builders Depot - Lipa Branch",
+      13.951999,
+      121.161911
+    ],
+    "neighbors": [
+      [
+        14,
+        0.2
+      ],
+      [
+        15,
+        0.65
+      ],
+      [
+        43,
+        2.2
+      ],
+      [
+        118,
+        1.0
+      ]
+    ]
   },
   "43": {
-    "place": ["Masuerte Supermarket", 13.947882, 121.159705],
-    "neighbors": [[27,0.9],[42,0.9]]
+    "place": [
+      "Masuerte Supermarket",
+      13.947882,
+      121.159705
+    ],
+    "neighbors": [
+      [
+        27,
+        0.9
+      ],
+      [
+        42,
+        0.9
+      ]
+    ]
   },
   "44": {
-    "place": ["Super8 Grocery Warehouse Lipa", 13.942499, 121.153549],
-    "neighbors": [[39,0.6]]
+    "place": [
+      "Super8 Grocery Warehouse Lipa",
+      13.942499,
+      121.153549
+    ],
+    "neighbors": [
+      [
+        39,
+        0.6
+      ]
+    ]
   },
   "45": {
-    "place": ["Big Ben Complex", 13.942409, 121.152767],
-    "neighbors": [[39,0.9],[118,0.55],[46,0.35]]
+    "place": [
+      "Big Ben Complex",
+      13.942409,
+      121.152767
+    ],
+    "neighbors": [
+      [
+        39,
+        0.9
+      ],
+      [
+        118,
+        0.55
+      ],
+      [
+        46,
+        0.35
+      ]
+    ]
   },
   "46": {
-    "place": ["Robinsons Lipa", 13.943034, 121.151066],
-    "neighbors": [[118,0.9],[45,0.35],[47,1.6]]
+    "place": [
+      "Robinsons Lipa",
+      13.943034,
+      121.151066
+    ],
+    "neighbors": [
+      [
+        118,
+        0.9
+      ],
+      [
+        45,
+        0.35
+      ],
+      [
+        47,
+        1.6
+      ]
+    ]
   },
   "47": {
-    "place": ["Unitop Department Store", 13.942782, 121.136361],
-    "neighbors": [[45,1.6],[46,1.6],[48,0.25]]
+    "place": [
+      "Unitop Department Store",
+      13.942782,
+      121.136361
+    ],
+    "neighbors": [
+      [
+        45,
+        1.6
+      ],
+      [
+        46,
+        1.6
+      ],
+      [
+        48,
+        0.25
+      ]
+    ]
   },
   "48": {
-    "place": ["Lipa Town Center", 13.943159, 121.134513],
-    "neighbors": [[47,0.25],[49,0.06],[50,0.15]]
+    "place": [
+      "Lipa Town Center",
+      13.943159,
+      121.134513
+    ],
+    "neighbors": [
+      [
+        47,
+        0.25
+      ],
+      [
+        49,
+        0.06
+      ],
+      [
+        50,
+        0.15
+      ]
+    ]
   },
   "49": {
-    "place": ["Megawatts Electrical Supply", 13.944024, 121.133934],
-    "neighbors": [[48,0.06],[51,0.21]]
+    "place": [
+      "Megawatts Electrical Supply",
+      13.944024,
+      121.133934
+    ],
+    "neighbors": [
+      [
+        48,
+        0.06
+      ],
+      [
+        51,
+        0.21
+      ]
+    ]
   },
   "50": {
-    "place": ["Robinsons Supermarket Lipa Town Center", 13.943125, 121.133382],
-    "neighbors": [[48,0.15]]
+    "place": [
+      "Robinsons Supermarket Lipa Town Center",
+      13.943125,
+      121.133382
+    ],
+    "neighbors": [
+      [
+        48,
+        0.15
+      ]
+    ]
   },
   "51": {
-    "place": ["Lucky LMB Hardware Tools & Equipment Trading - Lipa Branch", 13.944595, 121.132259],
-    "neighbors": [[49,0.21],[52,0.7]]
+    "place": [
+      "Lucky LMB Hardware Tools & Equipment Trading - Lipa Branch",
+      13.944595,
+      121.132259
+    ],
+    "neighbors": [
+      [
+        49,
+        0.21
+      ],
+      [
+        52,
+        0.7
+      ]
+    ]
   },
   "52": {
-    "place": ["A and A Electrical Supplies", 13.9427588,	121.126986],
-    "neighbors": [[51,0.7],[53,0.05]]
+    "place": [
+      "A and A Electrical Supplies",
+      13.9427588,
+      121.126986
+    ],
+    "neighbors": [
+      [
+        51,
+        0.7
+      ],
+      [
+        53,
+        0.05
+      ]
+    ]
   },
   "53": {
-    "place": ["San Mig Food Ave. Lipa Airbase", 13.942546, 121.126464],
-    "neighbors": [[52,0.05],[54,0.75]]
+    "place": [
+      "San Mig Food Ave. Lipa Airbase",
+      13.942546,
+      121.126464
+    ],
+    "neighbors": [
+      [
+        52,
+        0.05
+      ],
+      [
+        54,
+        0.75
+      ]
+    ]
   },
   "54": {
-    "place": ["Alice Mart Grocery", 13.938471, 121.121343],
-    "neighbors": [[53,0.75],[55,0.03],[56,0.07]]
+    "place": [
+      "Alice Mart Grocery",
+      13.938471,
+      121.121343
+    ],
+    "neighbors": [
+      [
+        53,
+        0.75
+      ],
+      [
+        55,
+        0.03
+      ],
+      [
+        56,
+        0.07
+      ]
+    ]
   },
   "55": {
-    "place": ["INGCO Tools Depot, Lipa City", 13.937913, 121.121412],
-    "neighbors": [[54,0.03],[56,0.04]]
+    "place": [
+      "INGCO Tools Depot, Lipa City",
+      13.937913,
+      121.121412
+    ],
+    "neighbors": [
+      [
+        54,
+        0.03
+      ],
+      [
+        56,
+        0.04
+      ]
+    ]
   },
   "56": {
-    "place": ["Charles Meat and Seafood Trading", 13.937862, 121.120889],
-    "neighbors": [[54,0.07],[55,0.04],[120,0.95]]
+    "place": [
+      "Charles Meat and Seafood Trading",
+      13.937862,
+      121.120889
+    ],
+    "neighbors": [
+      [
+        54,
+        0.07
+      ],
+      [
+        55,
+        0.04
+      ],
+      [
+        120,
+        0.95
+      ]
+    ]
   },
   "57": {
-    "place": ["Bunog rice trading", 13.925295, 121.107479],
-    "neighbors": [[120,2.1],[121,1.3],[58,0.25]]
+    "place": [
+      "Bunog rice trading",
+      13.925295,
+      121.107479
+    ],
+    "neighbors": [
+      [
+        120,
+        2.1
+      ],
+      [
+        121,
+        1.3
+      ],
+      [
+        58,
+        0.25
+      ]
+    ]
   },
   "58": {
-    "place": ["Shiny Wood Hardware & Construction Supply", 13.922499, 121.106439],
-    "neighbors": [[57,0.25],[59,0.75]]
+    "place": [
+      "Shiny Wood Hardware & Construction Supply",
+      13.922499,
+      121.106439
+    ],
+    "neighbors": [
+      [
+        57,
+        0.25
+      ],
+      [
+        59,
+        0.75
+      ]
+    ]
   },
   "59": {
-    "place": ["Star 588 Hardware", 13.916362, 121.104438],
-    "neighbors": [[58,0.75],[60,1.8]]
+    "place": [
+      "Star 588 Hardware",
+      13.916362,
+      121.104438
+    ],
+    "neighbors": [
+      [
+        58,
+        0.75
+      ],
+      [
+        60,
+        1.8
+      ]
+    ]
   },
   "60": {
-    "place": ["PKH Egg Depot - Fresh Farm Eggs Philippines", 13.899427, 121.103718],
-    "neighbors": [[59,1.8],[61,1.4]]
+    "place": [
+      "PKH Egg Depot - Fresh Farm Eggs Philippines",
+      13.899427,
+      121.103718
+    ],
+    "neighbors": [
+      [
+        59,
+        1.8
+      ],
+      [
+        61,
+        1.4
+      ]
+    ]
   },
   "61": {
-    "place": ["MJYEN FROZEN MEAT PRODUCTS TRADING", 13.888007, 121.104518],
-    "neighbors": [[60,1.4],[62,0.3],[63,0.6]]
+    "place": [
+      "MJYEN FROZEN MEAT PRODUCTS TRADING",
+      13.888007,
+      121.104518
+    ],
+    "neighbors": [
+      [
+        60,
+        1.4
+      ],
+      [
+        62,
+        0.3
+      ],
+      [
+        63,
+        0.6
+      ]
+    ]
   },
   "62": {
-    "place": ["Maicor Trading Corporation", 13.885457, 121.103257],
-    "neighbors": [[61,0.3],[64,0.5]]
+    "place": [
+      "Maicor Trading Corporation",
+      13.885457,
+      121.103257
+    ],
+    "neighbors": [
+      [
+        61,
+        0.3
+      ],
+      [
+        64,
+        0.5
+      ]
+    ]
   },
   "63": {
-    "place": ["SANDALWOOD HARDWARE & CONSTRUCTION SUPPLY", 13.882105, 121.105099],
-    "neighbors": [[61,0.6],[65,0.95],[84,3.1]]
+    "place": [
+      "SANDALWOOD HARDWARE & CONSTRUCTION SUPPLY",
+      13.882105,
+      121.105099
+    ],
+    "neighbors": [
+      [
+        61,
+        0.6
+      ],
+      [
+        65,
+        0.95
+      ],
+      [
+        84,
+        3.1
+      ]
+    ]
   },
   "64": {
-    "place": ["SIDC COOPMART", 13.882159, 121.100017],
-    "neighbors": [[62,0.5],[67,0.75]]
+    "place": [
+      "SIDC COOPMART",
+      13.882159,
+      121.100017
+    ],
+    "neighbors": [
+      [
+        62,
+        0.5
+      ],
+      [
+        67,
+        0.75
+      ]
+    ]
   },
   "65": {
-    "place": ["Savemore Market San Jose, Batangas", 13.878663, 121.101497],
-    "neighbors": [[63,0.95],[66,0.22],[84,2.8]]
+    "place": [
+      "Savemore Market San Jose, Batangas",
+      13.878663,
+      121.101497
+    ],
+    "neighbors": [
+      [
+        63,
+        0.95
+      ],
+      [
+        66,
+        0.22
+      ],
+      [
+        84,
+        2.8
+      ]
+    ]
   },
   "66": {
-    "place": ["San Jose Batangas Public City Market", 13.877606, 121.100129],
-    "neighbors": [[65,0.22],[67,0.4],[122,1.3]]
+    "place": [
+      "San Jose Batangas Public City Market",
+      13.877606,
+      121.100129
+    ],
+    "neighbors": [
+      [
+        65,
+        0.22
+      ],
+      [
+        67,
+        0.4
+      ],
+      [
+        122,
+        1.3
+      ]
+    ]
   },
   "67": {
-    "place": ["DALI Everyday Grocery - Batangas - Sto. Cristo", 13.87579, 121.098873],
-    "neighbors": [[64,0.75],[66,0.4],[122,1]]
+    "place": [
+      "DALI Everyday Grocery - Batangas - Sto. Cristo",
+      13.87579,
+      121.098873
+    ],
+    "neighbors": [
+      [
+        64,
+        0.75
+      ],
+      [
+        66,
+        0.4
+      ],
+      [
+        122,
+        1.0
+      ]
+    ]
   },
   "68": {
-    "place": ["Coop Supermart Mahabang Parang", 13.821549, 121.075788],
-    "neighbors": [[91,3.8],[122,5.6],[123,5.6],[124,0.8]]
+    "place": [
+      "Coop Supermart Mahabang Parang",
+      13.821549,
+      121.075788
+    ],
+    "neighbors": [
+      [
+        91,
+        3.8
+      ],
+      [
+        122,
+        5.6
+      ],
+      [
+        123,
+        5.6
+      ],
+      [
+        124,
+        0.8
+      ]
+    ]
   },
   "69": {
-    "place": ["Alfamart P. Torres Lipa City Batangas", 13.937943, 121.163523],
-    "neighbors": [[18,1.1],[70,2.3]]
+    "place": [
+      "Alfamart P. Torres Lipa City Batangas",
+      13.937943,
+      121.163523
+    ],
+    "neighbors": [
+      [
+        18,
+        1.1
+      ],
+      [
+        70,
+        2.3
+      ]
+    ]
   },
   "70": {
-    "place": ["Primera Agro Development", 13.920187, 121.17461],
-    "neighbors": [[69,2.3],[71,3.4]]
+    "place": [
+      "Primera Agro Development",
+      13.920187,
+      121.17461
+    ],
+    "neighbors": [
+      [
+        69,
+        2.3
+      ],
+      [
+        71,
+        3.4
+      ]
+    ]
   },
   "71": {
-    "place": ["CLARC Feedmil, Inc.", 13.898858, 121.195967],
-    "neighbors": [[70,3.4],[72,3.2],[75,3.2]]
+    "place": [
+      "CLARC Feedmil, Inc.",
+      13.898858,
+      121.195967
+    ],
+    "neighbors": [
+      [
+        70,
+        3.4
+      ],
+      [
+        72,
+        3.2
+      ],
+      [
+        75,
+        3.2
+      ]
+    ]
   },
   "72": {
-    "place": ["Ultra Mega Padre Garcia", 13.877491, 121.21319],
-    "neighbors": [[71,3.2],[75,0.05],[76,1.6]]
+    "place": [
+      "Ultra Mega Padre Garcia",
+      13.877491,
+      121.21319
+    ],
+    "neighbors": [
+      [
+        71,
+        3.2
+      ],
+      [
+        75,
+        0.05
+      ],
+      [
+        76,
+        1.6
+      ]
+    ]
   },
   "73": {
-    "place": ["Padre Garcia Public Market", 13.876792, 121.214125],
-    "neighbors": [[75,0.1]]
+    "place": [
+      "Padre Garcia Public Market",
+      13.876792,
+      121.214125
+    ],
+    "neighbors": [
+      [
+        75,
+        0.1
+      ]
+    ]
   },
   "74": {
-    "place": ["DALI Everyday Grocery - Batangas - Padre Garcia", 13.877886, 121.215329],
-    "neighbors": [[75,3.4]]
+    "place": [
+      "DALI Everyday Grocery - Batangas - Padre Garcia",
+      13.877886,
+      121.215329
+    ],
+    "neighbors": [
+      [
+        75,
+        3.4
+      ]
+    ]
   },
   "75": {
-    "place": ["7- Eleven (Padre Garcia) 3178", 13.877524, 121.213761],
-    "neighbors": [[71,3.2],[72,0.05],[73,0.1],[74,3.4]]
+    "place": [
+      "7- Eleven (Padre Garcia) 3178",
+      13.877524,
+      121.213761
+    ],
+    "neighbors": [
+      [
+        71,
+        3.2
+      ],
+      [
+        72,
+        0.05
+      ],
+      [
+        73,
+        0.1
+      ],
+      [
+        74,
+        3.4
+      ]
+    ]
   },
   "76": {
-    "place": ["DALI Everyday Grocery - Batangas - Quilib, Rosario", 13.864464, 121.20692],
-    "neighbors": [[72,1.6],[80,2.7],[77,2.3],[79,2.8]]
+    "place": [
+      "DALI Everyday Grocery - Batangas - Quilib, Rosario",
+      13.864464,
+      121.20692
+    ],
+    "neighbors": [
+      [
+        72,
+        1.6
+      ],
+      [
+        80,
+        2.7
+      ],
+      [
+        77,
+        2.3
+      ],
+      [
+        79,
+        2.8
+      ]
+    ]
   },
   "77": {
-    "place": ["Puregold Rosario - Batangas", 13.844328, 121.204961],
-    "neighbors": [[76,2.3],[78,0.45],[80,0.65]]
+    "place": [
+      "Puregold Rosario - Batangas",
+      13.844328,
+      121.204961
+    ],
+    "neighbors": [
+      [
+        76,
+        2.3
+      ],
+      [
+        78,
+        0.45
+      ],
+      [
+        80,
+        0.65
+      ]
+    ]
   },
   "78": {
-    "place": ["Ultramega Rosario Bat", 13.841639, 121.205248],
-    "neighbors": [[77,0.45],[79,0.45]]
+    "place": [
+      "Ultramega Rosario Bat",
+      13.841639,
+      121.205248
+    ],
+    "neighbors": [
+      [
+        77,
+        0.45
+      ],
+      [
+        79,
+        0.45
+      ]
+    ]
   },
   "79": {
-    "place": ["SIDC Coop Supermart", 13.840497, 121.203184],
-    "neighbors": [[76,2.8],[78,0.45],[80,0.85]]
+    "place": [
+      "SIDC Coop Supermart",
+      13.840497,
+      121.203184
+    ],
+    "neighbors": [
+      [
+        76,
+        2.8
+      ],
+      [
+        78,
+        0.45
+      ],
+      [
+        80,
+        0.85
+      ]
+    ]
   },
   "80": {
-    "place": ["Citimart Rosario", 13.843821, 121.199683],
-    "neighbors": [[76,2.7],[77,0.65],[79,0.85],[81,1.8]]
+    "place": [
+      "Citimart Rosario",
+      13.843821,
+      121.199683
+    ],
+    "neighbors": [
+      [
+        76,
+        2.7
+      ],
+      [
+        77,
+        0.65
+      ],
+      [
+        79,
+        0.85
+      ],
+      [
+        81,
+        1.8
+      ]
+    ]
   },
   "81": {
-    "place": ["DALI Everyday Grocery Batangas - Masaya, Rosario", 13.838256, 121.184213],
-    "neighbors": [[80,1.8],[82,4.8]]
+    "place": [
+      "DALI Everyday Grocery Batangas - Masaya, Rosario",
+      13.838256,
+      121.184213
+    ],
+    "neighbors": [
+      [
+        80,
+        1.8
+      ],
+      [
+        82,
+        4.8
+      ]
+    ]
   },
   "82": {
-    "place": ["One Japan Auction Batangas", 13.823703, 121.143493],
-    "neighbors": [[84,6.3],[81,4.8],[83,3.3]]
+    "place": [
+      "One Japan Auction Batangas",
+      13.823703,
+      121.143493
+    ],
+    "neighbors": [
+      [
+        84,
+        6.3
+      ],
+      [
+        81,
+        4.8
+      ],
+      [
+        83,
+        3.3
+      ]
+    ]
   },
   "83": {
-    "place": ["Three M Warehouse", 13.80957, 121.119492],
-    "neighbors": [[84,6.9],[82,3.3],[124,4.4]]
+    "place": [
+      "Three M Warehouse",
+      13.80957,
+      121.119492
+    ],
+    "neighbors": [
+      [
+        84,
+        6.9
+      ],
+      [
+        82,
+        3.3
+      ],
+      [
+        124,
+        4.4
+      ]
+    ]
   },
   "84": {
-    "place": ["White Gold Feedmills Corporation", 13.863312, 121.106571],
-    "neighbors": [[63,3.1],[65,2.8],[82,6.3],[83,6.9]]
+    "place": [
+      "White Gold Feedmills Corporation",
+      13.863312,
+      121.106571
+    ],
+    "neighbors": [
+      [
+        63,
+        3.1
+      ],
+      [
+        65,
+        2.8
+      ],
+      [
+        82,
+        6.3
+      ],
+      [
+        83,
+        6.9
+      ]
+    ]
   },
   "85": {
-    "place": ["Coop Mart Tinga", 13.7919, 121.083627],
-    "neighbors": [[123,2.8],[124,0.8]]
+    "place": [
+      "Coop Mart Tinga",
+      13.7919,
+      121.083627
+    ],
+    "neighbors": [
+      [
+        123,
+        2.8
+      ],
+      [
+        124,
+        0.8
+      ]
+    ]
   },
   "86": {
-    "place": ["DALI Everyday Grocery - Alangilan", 13.787768, 121.069655],
-    "neighbors": [[123,0.85],[125,0.8]]
+    "place": [
+      "DALI Everyday Grocery - Alangilan",
+      13.787768,
+      121.069655
+    ],
+    "neighbors": [
+      [
+        123,
+        0.85
+      ],
+      [
+        125,
+        0.82
+      ]
+    ]
   },
   "87": {
-    "place": ["MS Racing", 13.77051, 121.065068],
-    "neighbors": [[88,0.3],[105,0.65],[89,3.3],[125,1.2],[126,2.8]]
+    "place": [
+      "MS Racing",
+      13.77051,
+      121.065068
+    ],
+    "neighbors": [
+      [
+        88,
+        0.3
+      ],
+      [
+        105,
+        0.65
+      ],
+      [
+        89,
+        3.3
+      ],
+      [
+        125,
+        1.2
+      ],
+      [
+        126,
+        2.8
+      ]
+    ]
   },
   "88": {
-    "place": ["New Mabuhay Car Accessories and Service Center", 13.768251, 121.063365],
-    "neighbors": [[87,0.3],[105,0.35],[104,1],[106,1.2]]
+    "place": [
+      "New Mabuhay Car Accessories and Service Center",
+      13.768251,
+      121.063365
+    ],
+    "neighbors": [
+      [
+        87,
+        0.3
+      ],
+      [
+        105,
+        0.35
+      ],
+      [
+        104,
+        1.0
+      ],
+      [
+        106,
+        1.2
+      ]
+    ]
   },
   "89": {
-    "place": ["SM City Batangas", 13.75523, 121.068563],
-    "neighbors": [[87,2.8],[90,0.75],[126,1.3]]
+    "place": [
+      "SM City Batangas",
+      13.75523,
+      121.068563
+    ],
+    "neighbors": [
+      [
+        87,
+        2.8
+      ],
+      [
+        90,
+        0.75
+      ],
+      [
+        126,
+        1.3
+      ]
+    ]
   },
   "90": {
-    "place": ["Coop Mart - Pallocan", 13.753674, 121.066648],
-    "neighbors": [[89,0.6],[126,1.6],[114,1.2],[115,1.5],[116,1.8]]
+    "place": [
+      "Coop Mart - Pallocan",
+      13.753674,
+      121.066648
+    ],
+    "neighbors": [
+      [
+        89,
+        0.6
+      ],
+      [
+        126,
+        1.6
+      ],
+      [
+        114,
+        1.2
+      ],
+      [
+        115,
+        1.5
+      ],
+      [
+        116,
+        1.8
+      ]
+    ]
   },
   "91": {
-    "place": ["Maquiling Builders Depot - Batangas Branch", 13.795543, 121.063482],
-    "neighbors": [[68,3.8],[123,1.6],[92,1.3],[93,1]]
+    "place": [
+      "Maquiling Builders Depot - Batangas Branch",
+      13.795543,
+      121.063482
+    ],
+    "neighbors": [
+      [
+        68,
+        3.8
+      ],
+      [
+        123,
+        1.6
+      ],
+      [
+        92,
+        1.3
+      ],
+      [
+        93,
+        1.0
+      ]
+    ]
   },
   "92": {
-    "place": ["Shopwise Batangas City", 13.789888, 121.062583],
-    "neighbors": [[91,0.8],[93,0.6]]
+    "place": [
+      "Shopwise Batangas City",
+      13.789888,
+      121.062583
+    ],
+    "neighbors": [
+      [
+        91,
+        0.8
+      ],
+      [
+        93,
+        0.6
+      ]
+    ]
   },
   "93": {
-    "place": ["Wilcon Depot (Batangas City)", 13.788142, 121.059691],
-    "neighbors": [[91,1],[92,0.95],[94,0.27]]
+    "place": [
+      "Wilcon Depot (Batangas City)",
+      13.788142,
+      121.059691
+    ],
+    "neighbors": [
+      [
+        91,
+        1.0
+      ],
+      [
+        92,
+        0.95
+      ],
+      [
+        94,
+        0.27
+      ]
+    ]
   },
   "94": {
-    "place": ["F.D. Magpantay Trading Const. Supply & Hardware", 13.78613, 121.058987],
-    "neighbors": [[93,0.27],[95,1.4]]
+    "place": [
+      "F.D. Magpantay Trading Const. Supply & Hardware",
+      13.78613,
+      121.058987
+    ],
+    "neighbors": [
+      [
+        93,
+        0.27
+      ],
+      [
+        95,
+        1.4
+      ]
+    ]
   },
   "95": {
-    "place": ["LaPrimo Packaging Supplies", 13.775274, 121.053164],
-    "neighbors": [[94,1.4],[96,1.6],[97,0.8]]
+    "place": [
+      "LaPrimo Packaging Supplies",
+      13.775274,
+      121.053164
+    ],
+    "neighbors": [
+      [
+        94,
+        1.4
+      ],
+      [
+        96,
+        1.6
+      ],
+      [
+        97,
+        0.8
+      ]
+    ]
   },
   "96": {
-    "place": ["SIDC Coopmart", 13.776944, 121.04265],
-    "neighbors": [[95,1.6],[97,1.4]]
+    "place": [
+      "SIDC Coopmart",
+      13.776944,
+      121.04265
+    ],
+    "neighbors": [
+      [
+        95,
+        1.6
+      ],
+      [
+        97,
+        1.4
+      ]
+    ]
   },
   "97": {
-    "place": ["Color Concept Paint Center", 13.769504, 121.052734],
-    "neighbors": [[95,0.8],[96,1.4],[98,0.19]]
+    "place": [
+      "Color Concept Paint Center",
+      13.769504,
+      121.052734
+    ],
+    "neighbors": [
+      [
+        95,
+        0.8
+      ],
+      [
+        96,
+        1.4
+      ],
+      [
+        98,
+        0.19
+      ]
+    ]
   },
   "98": {
-    "place": ["Luxe Light", 13.768063, 121.053632],
-    "neighbors": [[97,0.19],[99,0.15]]
+    "place": [
+      "Luxe Light",
+      13.768063,
+      121.053632
+    ],
+    "neighbors": [
+      [
+        97,
+        0.19
+      ],
+      [
+        99,
+        0.15
+      ]
+    ]
   },
   "99": {
-    "place": ["Alfamart Brgy. Calicanto Batangas", 13.76688, 121.054451],
-    "neighbors": [[98,0.15],[100,0.04]]
+    "place": [
+      "Alfamart Brgy. Calicanto Batangas",
+      13.76688,
+      121.054451
+    ],
+    "neighbors": [
+      [
+        98,
+        0.15
+      ],
+      [
+        100,
+        0.04
+      ]
+    ]
   },
   "100": {
-    "place": ["BOSS PET SUPPLIES TRADING", 13.766603, 121.054546],
-    "neighbors": [[99,0.04],[101,0.3]]
+    "place": [
+      "BOSS PET SUPPLIES TRADING",
+      13.766603,
+      121.054546
+    ],
+    "neighbors": [
+      [
+        99,
+        0.04
+      ],
+      [
+        101,
+        0.3
+      ]
+    ]
   },
   "101": {
-    "place": ["Mercury Drug BATANGAS CALICANTO", 13.764653, 121.056125],
-    "neighbors": [[100,0.3],[102,0.11],[103,0.09]]
+    "place": [
+      "Mercury Drug BATANGAS CALICANTO",
+      13.764653,
+      121.056125
+    ],
+    "neighbors": [
+      [
+        100,
+        0.3
+      ],
+      [
+        102,
+        0.11
+      ],
+      [
+        103,
+        0.09
+      ]
+    ]
   },
   "102": {
-    "place": ["Puregold Batangas City", 13.764357, 121.056563],
-    "neighbors": [[101,0.11],[103,0.04]]
+    "place": [
+      "Puregold Batangas City",
+      13.764357,
+      121.056563
+    ],
+    "neighbors": [
+      [
+        101,
+        0.11
+      ],
+      [
+        103,
+        0.04
+      ]
+    ]
   },
   "103": {
-    "place": ["WalterMart Batangas", 13.763747, 121.056392],
-    "neighbors": [[101,0.09],[102,0.04],[104,0.1]]
+    "place": [
+      "WalterMart Batangas",
+      13.763747,
+      121.056392
+    ],
+    "neighbors": [
+      [
+        101,
+        0.09
+      ],
+      [
+        102,
+        0.04
+      ],
+      [
+        104,
+        0.1
+      ]
+    ]
   },
   "104": {
-    "place": ["San-Yang Home Calicanto", 13.76323, 121.05702],
-    "neighbors": [[88,1.1],[103,0.1],[106,0.3]]
+    "place": [
+      "San-Yang Home Calicanto",
+      13.76323,
+      121.05702
+    ],
+    "neighbors": [
+      [
+        88,
+        1.1
+      ],
+      [
+        103,
+        0.1
+      ],
+      [
+        106,
+        0.3
+      ]
+    ]
   },
   "105": {
-    "place": ["Super Bp Mart", 13.766486, 121.064963],
-    "neighbors": [[87,0.55],[88,0.85],[126,2.2]]
+    "place": [
+      "Super Bp Mart",
+      13.766486,
+      121.064963
+    ],
+    "neighbors": [
+      [
+        87,
+        0.55
+      ],
+      [
+        88,
+        0.85
+      ],
+      [
+        126,
+        2.2
+      ]
+    ]
   },
   "106": {
-    "place": ["Citimart Supermarket", 13.760277, 121.057223],
-    "neighbors": [[88,1.2],[104,0.3],[107,0.4],[115,0.35]]
+    "place": [
+      "Citimart Supermarket",
+      13.760277,
+      121.057223
+    ],
+    "neighbors": [
+      [
+        88,
+        1.2
+      ],
+      [
+        104,
+        0.3
+      ],
+      [
+        107,
+        0.4
+      ],
+      [
+        115,
+        0.35
+      ]
+    ]
   },
   "107": {
-    "place": ["UNICITY Batangas", 13.758592, 121.05666],
-    "neighbors": [[106,0.55],[108,0.95],[115,0.35]]
+    "place": [
+      "UNICITY Batangas",
+      13.758592,
+      121.05666
+    ],
+    "neighbors": [
+      [
+        106,
+        0.55
+      ],
+      [
+        108,
+        0.95
+      ],
+      [
+        115,
+        0.35
+      ]
+    ]
   },
   "108": {
-    "place": ["State Construction & Mill Supply", 13.75803, 121.056601],
-    "neighbors": [[107,0.05],[109,1.1],[113,0.8],[115,0.4],[130,0.9]]
+    "place": [
+      "State Construction & Mill Supply",
+      13.75803,
+      121.056601
+    ],
+    "neighbors": [
+      [
+        107,
+        0.05
+      ],
+      [
+        109,
+        1.1
+      ],
+      [
+        113,
+        0.8
+      ],
+      [
+        115,
+        0.4
+      ],
+      [
+        130,
+        0.9
+      ]
+    ]
   },
   "109": {
-    "place": ["Juan Stop Store", 13.757424, 121.054739],
-    "neighbors": [[108,0.22],[127,0.45],[111,0.55],[113,0.45],[115,0.4],[130,0.04]]
+    "place": [
+      "Juan Stop Store",
+      13.757424,
+      121.054739
+    ],
+    "neighbors": [
+      [
+        108,
+        0.22
+      ],
+      [
+        127,
+        0.45
+      ],
+      [
+        111,
+        0.55
+      ],
+      [
+        113,
+        0.45
+      ],
+      [
+        115,
+        0.4
+      ],
+      [
+        130,
+        0.04
+      ]
+    ]
   },
   "110": {
-    "place": ["Catapang Grocery", 13.756639, 121.055341],
-    "neighbors": [[109,0.18],[111,0.6],[113,0.45],[127,0.5],[130,0.02]]
+    "place": [
+      "Catapang Grocery",
+      13.756639,
+      121.055341
+    ],
+    "neighbors": [
+      [
+        109,
+        0.18
+      ],
+      [
+        111,
+        0.6
+      ],
+      [
+        113,
+        0.45
+      ],
+      [
+        127,
+        0.5
+      ],
+      [
+        130,
+        0.02
+      ]
+    ]
   },
   "111": {
-    "place": ["Norming's Store", 13.756284, 121.054674],
-    "neighbors": [[109,0.13],[110,0.09],[127,0.6]]
+    "place": [
+      "Norming's Store",
+      13.756284,
+      121.054674
+    ],
+    "neighbors": [
+      [
+        109,
+        0.13
+      ],
+      [
+        110,
+        0.09
+      ],
+      [
+        127,
+        0.6
+      ]
+    ]
   },
   "112": {
-    "place": ["Genasco Marketing Corporation", 13.756305, 121.055804],
-    "neighbors": [[113,0.02],[127,0.45],[114,0.55],[116,1]]
+    "place": [
+      "Genasco Marketing Corporation",
+      13.756305,
+      121.055804
+    ],
+    "neighbors": [
+      [
+        113,
+        0.02
+      ],
+      [
+        127,
+        0.45
+      ],
+      [
+        114,
+        0.55
+      ],
+      [
+        116,
+        1.0
+      ]
+    ]
   },
   "113": {
-    "place": ["NEW ANTONIO'S TRADING", 13.756545, 121.056063],
-    "neighbors": [[130,0.1],[112,0.4],[110,0.07],[108,0.2],[115,0.4],[109,0.26]]
+    "place": [
+      "NEW ANTONIO'S TRADING",
+      13.756545,
+      121.056063
+    ],
+    "neighbors": [
+      [
+        130,
+        0.1
+      ],
+      [
+        112,
+        0.4
+      ],
+      [
+        110,
+        0.07
+      ],
+      [
+        108,
+        0.2
+      ],
+      [
+        115,
+        0.4
+      ],
+      [
+        109,
+        0.26
+      ]
+    ]
   },
   "114": {
-    "place": ["Citimart Shop on", 13.756399, 121.057753],
-    "neighbors": [[112,0.23],[127,0.26],[115,0.6],[90,1.8],[116,0.8]]
+    "place": [
+      "Citimart Shop on",
+      13.756399,
+      121.057753
+    ],
+    "neighbors": [
+      [
+        112,
+        0.23
+      ],
+      [
+        127,
+        0.26
+      ],
+      [
+        115,
+        0.6
+      ],
+      [
+        90,
+        1.8
+      ],
+      [
+        116,
+        0.8
+      ]
+    ]
   },
   "115": {
-    "place": ["Jun Bang General Merchandise", 13.757187, 121.058058],
-    "neighbors": [[106,0.8],[107,0.65],[108,0.6],[114,0.16],[90,1.2],[113,0.4],[130,0.5],[109,0.65]]
+    "place": [
+      "Jun Bang General Merchandise",
+      13.757187,
+      121.058058
+    ],
+    "neighbors": [
+      [
+        106,
+        0.8
+      ],
+      [
+        107,
+        0.65
+      ],
+      [
+        108,
+        0.6
+      ],
+      [
+        114,
+        0.16
+      ],
+      [
+        90,
+        1.2
+      ],
+      [
+        113,
+        0.4
+      ],
+      [
+        130,
+        0.5
+      ],
+      [
+        109,
+        0.65
+      ]
+    ]
   },
   "116": {
-    "place": ["Julian Pastor Memorial Market Vendors Credit Cooperative", 13.751242, 121.056287],
-    "neighbors": [[127,0.65],[112,0.6],[114,1.2],[128,0.11],[90,2.2],[117,0.2]]
+    "place": [
+      "Julian Pastor Memorial Market Vendors Credit Cooperative",
+      13.751242,
+      121.056287
+    ],
+    "neighbors": [
+      [
+        127,
+        0.65
+      ],
+      [
+        112,
+        0.6
+      ],
+      [
+        114,
+        1.2
+      ],
+      [
+        128,
+        0.11
+      ],
+      [
+        90,
+        2.2
+      ],
+      [
+        117,
+        0.2
+      ]
+    ]
   },
   "117": {
-    "place": ["New Batangas City Public Market", 13.749774, 121.055695],
-    "neighbors": [[129,0.2],[119,0.35],[128,0.3],[116,0.2]]
+    "place": [
+      "New Batangas City Public Market",
+      13.749774,
+      121.055695
+    ],
+    "neighbors": [
+      [
+        129,
+        0.2
+      ],
+      [
+        119,
+        0.35
+      ],
+      [
+        128,
+        0.3
+      ],
+      [
+        116,
+        0.2
+      ]
+    ]
   },
   "118": {
-    "place": ["South Supermarket", 13.945811, 121.155535],
-    "neighbors": [[42,1],[45,0.55],[46,0.9]]
+    "place": [
+      "South Supermarket",
+      13.945811,
+      121.155535
+    ],
+    "neighbors": [
+      [
+        42,
+        1.0
+      ],
+      [
+        45,
+        0.55
+      ],
+      [
+        46,
+        0.9
+      ]
+    ]
   },
   "119": {
-    "place": ["Puregold New Market Batangas City", 13.748881, 121.057595],
-    "neighbors": [[128,0.22],[129,0.45],[117,0.35]]
+    "place": [
+      "Puregold New Market Batangas City",
+      13.748881,
+      121.057595
+    ],
+    "neighbors": [
+      [
+        128,
+        0.22
+      ],
+      [
+        129,
+        0.45
+      ],
+      [
+        117,
+        0.35
+      ]
+    ]
   },
   "120": {
-    "place": ["Robinsons Supermarket", 13.932091, 121.114431],
-    "neighbors": [[56,0.95],[57,2.1],[121,0.35]]
+    "place": [
+      "Robinsons Supermarket",
+      13.932091,
+      121.114431
+    ],
+    "neighbors": [
+      [
+        56,
+        0.95
+      ],
+      [
+        57,
+        2.1
+      ],
+      [
+        121,
+        0.35
+      ]
+    ]
   },
   "121": {
-    "place": ["DALI Everyday Grocery - Lipa - Banaybanay", 13.93332, 121.113037],
-    "neighbors": [[57,1.3],[120,0.35]]
+    "place": [
+      "DALI Everyday Grocery - Lipa - Banaybanay",
+      13.93332,
+      121.113037
+    ],
+    "neighbors": [
+      [
+        57,
+        1.3
+      ],
+      [
+        120,
+        0.35
+      ]
+    ]
   },
   "122": {
-    "place": ["BRY Eighty Eight Construction and Supplies Trading", 13.866838, 121.095786],
-    "neighbors": [[67,1],[68,5.6],[66,1.3]]
+    "place": [
+      "BRY Eighty Eight Construction and Supplies Trading",
+      13.866838,
+      121.095786
+    ],
+    "neighbors": [
+      [
+        67,
+        1.0
+      ],
+      [
+        68,
+        5.6
+      ],
+      [
+        66,
+        1.3
+      ]
+    ]
   },
   "123": {
-    "place": ["SM Hypermarket Batangas", 13.792889, 121.071245],
-    "neighbors": [[68,5.6],[85,2.8],[86,0.85],[91,1.6]]
+    "place": [
+      "SM Hypermarket Batangas",
+      13.792889,
+      121.071245
+    ],
+    "neighbors": [
+      [
+        68,
+        5.6
+      ],
+      [
+        85,
+        2.8
+      ],
+      [
+        86,
+        0.85
+      ],
+      [
+        91,
+        1.6
+      ]
+    ]
   },
   "124": {
-    "place": ["7-11 Tinga Itaas", 13.79421, 121.089195],
-    "neighbors": [[83,4.4],[68,0.8],[85,0.8]]
+    "place": [
+      "7-11 Tinga Itaas",
+      13.79421,
+      121.089195
+    ],
+    "neighbors": [
+      [
+        83,
+        4.4
+      ],
+      [
+        68,
+        0.8
+      ],
+      [
+        85,
+        0.8
+      ]
+    ]
   },
   "125": {
-    "place": ["Robinsons Easymart Alangilan", 13.780286, 121.067845],
-    "neighbors": [[86,0.8],[87,1.2]]
+    "place": [
+      "Robinsons Easymart Alangilan",
+      13.780286,
+      121.067845
+    ],
+    "neighbors": [
+      [
+        87,
+        1.2
+      ],
+      [
+        86,
+        0.82
+      ]
+    ]
   },
   "126": {
-    "place": ["DALI Everyday Grocery - Batangas - Gulod Itaas", 13.762621, 121.075746],
-    "neighbors": [[87,1.9],[105,2.2],[89,1.9],[90,1.6]]
+    "place": [
+      "DALI Everyday Grocery - Batangas - Gulod Itaas",
+      13.762621,
+      121.075746
+    ],
+    "neighbors": [
+      [
+        87,
+        1.9
+      ],
+      [
+        105,
+        2.2
+      ],
+      [
+        89,
+        1.9
+      ],
+      [
+        90,
+        1.6
+      ]
+    ]
   },
   "127": {
-    "place": ["DALI Everyday Grocery - Batangas - Rizal Ave", 13.756009, 121.055356],
-    "neighbors": [[111,0.12],[112,0.65],[114,0.8],[116,1.3],[109,0.25],[110,0.21]]
+    "place": [
+      "DALI Everyday Grocery - Batangas - Rizal Ave",
+      13.756009,
+      121.055356
+    ],
+    "neighbors": [
+      [
+        111,
+        0.12
+      ],
+      [
+        112,
+        0.65
+      ],
+      [
+        114,
+        0.8
+      ],
+      [
+        116,
+        1.3
+      ],
+      [
+        109,
+        0.25
+      ],
+      [
+        110,
+        0.21
+      ]
+    ]
   },
   "128": {
-    "place": ["DALI Everyday Grocery - Batangas New Market", 13.750722, 121.057048],
-    "neighbors": [[116,0.22],[129,0.22],[117,0.2],[119,0.22]]
+    "place": [
+      "DALI Everyday Grocery - Batangas New Market",
+      13.750722,
+      121.057048
+    ],
+    "neighbors": [
+      [
+        116,
+        0.22
+      ],
+      [
+        129,
+        0.22
+      ],
+      [
+        117,
+        0.2
+      ],
+      [
+        119,
+        0.22
+      ]
+    ]
   },
   "129": {
-    "place": ["JULIAN PASTOR MEMORIAL MARKET ( MARKET II)", 13.749915, 121.05654],
-    "neighbors": [[128,0.11],[117,0.2],[119,0.3]]
+    "place": [
+      "JULIAN PASTOR MEMORIAL MARKET ( MARKET II)",
+      13.749915,
+      121.05654
+    ],
+    "neighbors": [
+      [
+        128,
+        0.11
+      ],
+      [
+        117,
+        0.2
+      ],
+      [
+        119,
+        0.3
+      ]
+    ]
   },
   "130": {
-    "place": ["Batangas Municipal Market", 13.756974, 121.055068],
-    "neighbors": [[109,0.16],[110,0.5],[113,0.5],[108,0.28],[115,0.45]]
+    "place": [
+      "Batangas Municipal Market",
+      13.756974,
+      121.055068
+    ],
+    "neighbors": [
+      [
+        109,
+        0.16
+      ],
+      [
+        110,
+        0.5
+      ],
+      [
+        113,
+        0.5
+      ],
+      [
+        108,
+        0.28
+      ],
+      [
+        115,
+        0.45
+      ]
+    ]
   }
 }

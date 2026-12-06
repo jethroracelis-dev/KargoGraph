@@ -127,7 +127,7 @@
 
       list.innerHTML = routes.map(r => `
         <div class="route-card bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex items-center justify-between gap-4"
-             onclick="loadRoute(${r.start},${r.dest})" title="Load this route in the planner">
+             onclick="loadRoute(${r.id},${r.start},${r.dest})" title="Load this route in the planner">
 
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-lg bg-brand-50 border border-brand-200 flex items-center justify-center shrink-0">
@@ -161,8 +161,8 @@
         </div>`).join("");
     }
 
-    function loadRoute(start, dest) {
-      window.location.href = `plan_route.html?start=${start}&dest=${dest}`;
+    function loadRoute(id, start, dest) {
+      window.location.href = `plan_route.html?routeId=${encodeURIComponent(id)}&start=${encodeURIComponent(start)}&dest=${encodeURIComponent(dest)}`;
     }
 
     function deleteRoute(id) {
