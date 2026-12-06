@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KargoGraph - Modify Map</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f5fa',
+              100: '#e1ecf6',
+              200: '#c3daee',
+              300: '#95c0e2',
+              400: '#60a0d2',
+              500: '#3b83c2',
+              600: '#2768a7',
+              700: '#1e5287',
+              800: '#1b4570',
+              900: '#0c2340',
+              950: '#061324',
+            },
+            accent: {
+              cyan: '#0284c7',
+              sky: '#38bdf8',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            heading: ['Montserrat', 'Impact', 'Arial Black', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="/lib/vis-9.1.2/vis-network.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css';">
+  <script src="/lib/vis-9.1.2/vis-network.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js';"></script>
+
+  <style>
+    .brand-title {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      letter-spacing: -0.04em;
+    }
+    #network-canvas {
+      width: 100%;
+      height: 100%;
+      outline: none;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f8fafc 100%);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-brand-900 selection:text-white">
+
+  <div id="navbar-placeholder"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ================= 1. LIVE MAP PREVIEW ================= -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[60vh] min-h-[480px] lg:h-[calc(100vh-6.5rem)] lg:min-h-[700px] relative">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center space-x-2">
+              <div class="w-3 h-3 rounded-full bg-brand-900"></div>
+              <h3 class="text-sm font-bold text-brand-900 uppercase tracking-wide">Modify Map — Live Graph</h3>
+              <span id="locations-count-badge" class="text-[11px] font-semibold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
+                0 Locations
+              </span>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <button id="toggle-labels-btn" onclick="toggleLabels()"
+                class="text-xs bg-brand-50 text-brand-900 border-brand-300 font-semibold px-2.5 py-1.5 rounded-lg border shadow-sm hover:bg-brand-100 transition-all duration-150 cursor-pointer flex items-center gap-1.5 active:scale-95">
+                <span id="labels-btn-text">Labels: ON</span>
+              </button>
+              <button id="toggle-roads-btn" onclick="toggleRoads()"
+                class="text-xs bg-brand-50 text-brand-900 border-brand-300 font-semibold px-2.5 py-1.5 rounded-lg border shadow-sm hover:bg-brand-100 transition-all duration-150 cursor-pointer flex items-center gap-1.5 active:scale-95">
+                <span id="roads-btn-text">Roads: ON</span>
+              </button>
+              <button onclick="fitNetwork(true)"
+                class="text-xs bg-white hover:bg-slate-100 text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 shadow-sm transition-all duration-150 cursor-pointer active:scale-95">
+                Fit Map
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 relative w-full h-full min-h-0 overflow-hidden">
+            <div id="network-canvas"></div>
+            <div class="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm border border-slate-200 text-slate-700 text-xs px-3.5 py-1.5 rounded-lg shadow-md pointer-events-none">
+              Click any node on the map to load it into <strong>Edit Location</strong> &amp; <strong>Remove Location</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. MAP MODIFICATION FORMS ================= -->
+      <section class="lg:col-span-5 xl:col-span-4 flex flex-col space-y-5">
+
+        <!-- 1. ADD NEW LOCATION TO GRAPH -->
+        <div id="add-location-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-brand-900 uppercase tracking-wide">Add New Location to Graph</h3>
+              <p class="text-xs text-slate-500">Create a node and connect one-way or two-way roads.</p>
+            </div>
+          </div>
+
+          <form id="add-location-form" onsubmit="submitNewLocation(event)" class="space-y-3">
+            <div>
+              <label for="new-loc-name" class="block text-xs font-bold text-slate-700 mb-1">Location Name</label>
+              <input id="new-loc-name" type="text" required placeholder="e.g., SM City Lipa"
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white text-slate-800">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="new-loc-lat" class="block text-xs font-bold text-slate-700 mb-1">Latitude (X)</label>
+                <input id="new-loc-lat" type="number" step="any" required placeholder="e.g., 13.9415"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white text-slate-800">
+              </div>
+              <div>
+                <label for="new-loc-lng" class="block text-xs font-bold text-slate-700 mb-1">Longitude (Y)</label>
+                <input id="new-loc-lng" type="number" step="any" required placeholder="e.g., 121.1620"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white text-slate-800">
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700">Roads to Existing Neighbors</label>
+                <button type="button" onclick="addNewRoadRow()"
+                  class="text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                  + Add Road
+                </button>
+              </div>
+              <div id="new-roads-list" class="space-y-2"></div>
+            </div>
+
+            <div id="add-location-status" class="hidden text-xs px-3 py-2 rounded-lg font-medium"></div>
+
+            <div class="flex justify-end">
+              <button id="add-location-submit-btn" type="submit"
+                class="px-4 py-2 bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer active:scale-95">
+                Add Location to Graph
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. EDIT EXISTING LOCATION -->
+        <div id="edit-location-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-brand-900 uppercase tracking-wide">Edit Existing Location</h3>
+              <p class="text-xs text-slate-500">Update a node's name, coordinates, or display size.</p>
+            </div>
+          </div>
+
+          <form id="edit-location-form" onsubmit="submitEditLocation(event)" class="space-y-3">
+            <div>
+              <label for="edit-loc-select" class="block text-xs font-bold text-slate-700 mb-1">Select Location</label>
+              <select id="edit-loc-select" required onchange="onEditLocationSelectChange()"
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white text-slate-800">
+              </select>
+            </div>
+            <div>
+              <label for="edit-loc-name" class="block text-xs font-bold text-slate-700 mb-1">Location Name</label>
+              <input id="edit-loc-name" type="text" required
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white text-slate-800">
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="edit-loc-lat" class="block text-xs font-bold text-slate-700 mb-1">Lat (X)</label>
+                <input id="edit-loc-lat" type="number" step="any" required
+                  class="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white text-slate-800">
+              </div>
+              <div>
+                <label for="edit-loc-lng" class="block text-xs font-bold text-slate-700 mb-1">Lng (Y)</label>
+                <input id="edit-loc-lng" type="number" step="any" required
+                  class="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white text-slate-800">
+              </div>
+              <div>
+                <label for="edit-loc-size" class="block text-xs font-bold text-slate-700 mb-1">Size</label>
+                <input id="edit-loc-size" type="number" step="1" min="5" max="80" required value="15"
+                  class="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white text-slate-800">
+              </div>
+            </div>
+
+            <div id="edit-location-status" class="hidden text-xs px-3 py-2 rounded-lg font-medium"></div>
+
+            <div class="flex justify-end">
+              <button id="edit-location-submit-btn" type="submit"
+                class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer active:scale-95">
+                Save Node Changes
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 3. MANAGE ROADS (ADD / EDIT / REMOVE EDGES) -->
+        <div id="manage-roads-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19L8 5M16 5l4 14M12 7v3M12 14v3"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-brand-900 uppercase tracking-wide">Manage Roads (Edges)</h3>
+              <p class="text-xs text-slate-500">Add, update distance, or remove roads between existing nodes.</p>
+            </div>
+          </div>
+
+          <form id="manage-road-form" onsubmit="submitManageRoad(event)" class="space-y-3">
+            <div>
+              <label for="road-from-select" class="block text-xs font-bold text-slate-700 mb-1">From Node</label>
+              <select id="road-from-select" required onchange="onManageRoadSelectionChange()"
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-slate-800">
+              </select>
+            </div>
+            <div>
+              <label for="road-to-select" class="block text-xs font-bold text-slate-700 mb-1">To Node</label>
+              <select id="road-to-select" required onchange="onManageRoadSelectionChange()"
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-slate-800">
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="road-direction-select" class="block text-xs font-bold text-slate-700 mb-1">Direction</label>
+                <select id="road-direction-select"
+                  class="w-full px-2.5 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-slate-800">
+                  <option value="bidirectional">Two-Way (↔)</option>
+                  <option value="outgoing">One-Way (From → To)</option>
+                </select>
+              </div>
+              <div>
+                <label for="road-distance-input" class="block text-xs font-bold text-slate-700 mb-1">Distance (km)</label>
+                <input id="road-distance-input" type="number" step="0.01" min="0.01" required placeholder="e.g., 1.25"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-slate-800">
+              </div>
+            </div>
+
+            <div id="manage-road-status" class="hidden text-xs px-3 py-2 rounded-lg font-medium"></div>
+
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="submitRemoveRoad()"
+                class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-colors cursor-pointer active:scale-95">
+                Remove Road
+              </button>
+              <button id="manage-road-submit-btn" type="submit"
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer active:scale-95">
+                Save Road
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 4. REMOVE LOCATION FROM GRAPH -->
+        <div id="remove-location-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-brand-900 uppercase tracking-wide">Remove Location from Graph</h3>
+              <p class="text-xs text-slate-500">Removes a node and bridges incoming/outgoing roads (if no direct road already exists).</p>
+            </div>
+          </div>
+
+          <form id="remove-location-form" onsubmit="submitRemoveLocation(event)" class="space-y-3">
+            <div>
+              <label for="remove-loc-select" class="block text-xs font-bold text-slate-700 mb-1">Location to Remove</label>
+              <select id="remove-loc-select" required
+                class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white text-slate-800">
+              </select>
+            </div>
+
+            <div id="remove-location-status" class="hidden text-xs px-3 py-2 rounded-lg font-medium"></div>
+
+            <div class="flex justify-end">
+              <button id="remove-location-submit-btn" type="submit"
+                class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer active:scale-95">
+                Remove Location from Graph
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    injectNavbar("modify");
+
+    let rawLocations = {};
+    let network = null;
+    let visNodes = null;
+    let visEdges = null;
+    let labelsVisible = true;
+    let roadsVisible = true;
+    let selectedNodeId = null;
+
+    const ZOOM_SHRINK_POWER = 0.5;
+    const MIN_SCREEN_FACTOR = 0.2;
+    const MAX_SCREEN_FACTOR = 2.0;
+    let zoomBaseScale = null;
+    const originalNodeFonts = new Map();
+    const originalNodeSizes = new Map();
+    const originalNodeStrokeWidths = new Map();
+    const originalEdgeFonts = new Map();
+    const originalEdgeWidths = new Map();
+    const originalArrowScales = new Map();
+    const originalArrowFromScales = new Map();
+    let zoomRafId = null;
+
+    function captureZoomDefaults() {
+      if (!network || !visNodes || !visEdges) return;
+      zoomBaseScale = network.getScale();
+      originalNodeFonts.clear();
+      originalNodeSizes.clear();
+      originalNodeStrokeWidths.clear();
+      originalEdgeFonts.clear();
+      originalEdgeWidths.clear();
+      originalArrowScales.clear();
+      originalArrowFromScales.clear();
+
+      visNodes.get().forEach(n => {
+        originalNodeFonts.set(n.id, n.font?.size ?? 13);
+        originalNodeSizes.set(n.id, n.size ?? 15);
+        originalNodeStrokeWidths.set(n.id, n.font?.strokeWidth ?? 3);
+      });
+      visEdges.get().forEach(e => {
+        originalEdgeFonts.set(e.id, e.font?.size ?? 11);
+        originalEdgeWidths.set(e.id, e.width ?? 2);
+        originalArrowScales.set(e.id, e.arrows?.to?.scaleFactor ?? 0.5);
+        originalArrowFromScales.set(e.id, e.arrows?.from?.scaleFactor ?? 0.5);
+      });
+    }
+
+    function applyInverseZoomScaling() {
+      zoomRafId = null;
+      if (!network || zoomBaseScale === null || !visNodes || !visEdges) return;
+      const currentScale = network.getScale();
+      if (!currentScale || currentScale <= 0) return;
+
+      const relativeZoom = currentScale / zoomBaseScale;
+      let screenFactor = Math.pow(relativeZoom, 1 - ZOOM_SHRINK_POWER);
+      screenFactor = Math.max(MIN_SCREEN_FACTOR, Math.min(screenFactor, MAX_SCREEN_FACTOR));
+      const multiplier = screenFactor / relativeZoom;
+
+      visNodes.update(visNodes.get().map(n => ({
+        id: n.id,
+        size: (originalNodeSizes.get(n.id) ?? 15) * multiplier,
+        font: Object.assign({}, n.font || {}, {
+          size: labelsVisible ? (originalNodeFonts.get(n.id) ?? 13) * multiplier : 0,
+          strokeWidth: labelsVisible ? (originalNodeStrokeWidths.get(n.id) ?? 3) * multiplier : 0
+        })
+      })));
+
+      visEdges.update(visEdges.get().map(e => {
+        const arrows = Object.assign({}, e.arrows || {}, {
+          to: Object.assign({}, e.arrows?.to || {}, {
+            enabled: true,
+            scaleFactor: (originalArrowScales.get(e.id) ?? 0.5) * multiplier
+          })
+        });
+        if (e.bidirectional || e.arrows?.from?.enabled) {
+          arrows.from = Object.assign({}, e.arrows?.from || {}, {
+            enabled: true,
+            scaleFactor: (originalArrowFromScales.get(e.id) ?? 0.5) * multiplier
+          });
+        }
+        return {
+          id: e.id,
+          width: (originalEdgeWidths.get(e.id) ?? 2) * multiplier,
+          font: Object.assign({}, e.font || {}, {
+            size: labelsVisible ? (originalEdgeFonts.get(e.id) ?? 11) * multiplier : 0
+          }),
+          arrows
+        };
+      }));
+    }
+
+    function scheduleInverseZoomScaling() {
+      if (zoomBaseScale === null) return;
+      if (zoomRafId === null) {
+        zoomRafId = window.requestAnimationFrame(applyInverseZoomScaling);
+      }
+    }
+
+    async function loadGraph() {
+      const res = await fetch('/api/graph');
+      if (!res.ok) throw new Error('Failed to load /api/graph');
+      const data = await res.json();
+      applyGraphData(data);
+    }
+
+    function applyGraphData(data) {
+      rawLocations = data.locations || {};
+      renderVisNetwork(data.nodes || [], data.edges || []);
+      populateAllDropdowns();
+    }
+
+    function renderVisNetwork(nodesArray, edgesArray) {
+      const container = document.getElementById('network-canvas');
+      const badge = document.getElementById('locations-count-badge');
+      if (badge) badge.textContent = `${nodesArray.length} Locations`;
+
+      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+      let isGps = false;
+      nodesArray.forEach(n => {
+        const xVal = n.orig_x != null ? Number(n.orig_x) : Number(n.x);
+        const yVal = n.orig_y != null ? Number(n.orig_y) : Number(n.y);
+        if (Number.isFinite(xVal) && Number.isFinite(yVal) && Math.abs(xVal) > 10 && Math.abs(yVal) > 10) {
+          isGps = true;
+          minLat = Math.min(minLat, xVal);
+          maxLat = Math.max(maxLat, xVal);
+          minLng = Math.min(minLng, yVal);
+          maxLng = Math.max(maxLng, yVal);
+        }
+      });
+
+      const centerLat = isGps ? (minLat + maxLat) / 2 : 0;
+      const centerLng = isGps ? (minLng + maxLng) / 2 : 0;
+      const scale = isGps ? (1400 / Math.max(maxLat - minLat, 0.001)) : 100;
+      const cosLat = isGps ? Math.cos(centerLat * Math.PI / 180) : 1;
+
+      const formattedNodes = nodesArray.map(n => {
+        const rawX = n.orig_x != null ? Number(n.orig_x) : Number(n.x || 0);
+        const rawY = n.orig_y != null ? Number(n.orig_y) : Number(n.y || 0);
+        const posX = isGps ? (rawY - centerLng) * scale * cosLat : rawX * 100;
+        const posY = isGps ? -(rawX - centerLat) * scale : rawY * -100;
+        const isSel = n.id === selectedNodeId;
+        return {
+          id: n.id,
+          label: labelsVisible ? (n.place || String(n.id)) : '',
+          title: `${n.place} (Node ${n.id})`,
+          shape: 'dot',
+          size: n.size ?? 15,
+          x: Math.round(posX),
+          y: Math.round(posY),
+          fixed: { x: true, y: true },
+          font: { color: '#ffffff', face: 'Inter, sans-serif', size: 13, strokeWidth: 3, strokeColor: '#0c2340' },
+          color: isSel
+            ? { background: '#f59e0b', border: '#b45309', highlight: { background: '#fbbf24', border: '#92400e' } }
+            : { background: '#0c2340', border: '#1e3a8a', highlight: { background: '#1e3a8a', border: '#0284c7' } }
+        };
+      });
+
+      const directedEdgeSet = new Set(edgesArray.map(e => `${e.from}-${e.to}`));
+      const formattedEdges = edgesArray.map(e => {
+        const isBi = Boolean(e.bidirectional);
+        const hasReverse = !isBi && directedEdgeSet.has(`${e.to}-${e.from}`);
+        const arrows = { to: { enabled: true, scaleFactor: 0.5 } };
+        if (isBi) arrows.from = { enabled: true, scaleFactor: 0.5 };
+        return {
+          id: `e-${e.from}-${e.to}`,
+          from: e.from,
+          to: e.to,
+          bidirectional: isBi,
+          arrows,
+          distance: e.distance,
+          label: labelsVisible ? `${e.distance} km` : '',
+          font: { color: '#334155', size: labelsVisible ? 11 : 0, align: 'middle', background: '#ffffff', strokeWidth: 0 },
+          color: { color: '#94a3b8', highlight: '#64748b', hover: '#475569' },
+          width: 2,
+          hidden: !roadsVisible,
+          smooth: hasReverse ? { enabled: true, type: 'curvedCW', roundness: 0.15 } : { enabled: true, type: 'continuous', roundness: 0.08 }
+        };
+      });
+
+      visNodes = new vis.DataSet(formattedNodes);
+      visEdges = new vis.DataSet(formattedEdges);
+
+      network = new vis.Network(container, { nodes: visNodes, edges: visEdges }, {
+        physics: { enabled: false },
+        edges: { hoverWidth: 0, selectionWidth: 0 },
+        interaction: { hover: true, hoverConnectedEdges: false, selectConnectedEdges: false, dragNodes: false, zoomView: true, dragView: true }
+      });
+
+      network.on('hoverNode', () => { container.style.cursor = 'pointer'; });
+      network.on('blurNode', () => { container.style.cursor = ''; });
+      network.on('zoom', scheduleInverseZoomScaling);
+      network.on('click', params => {
+        if (params.nodes.length > 0) {
+          selectNodeForModification(params.nodes[0]);
+        }
+      });
+      network.once('afterDrawing', () => {
+        setTimeout(() => {
+          fitNetwork(false);
+          requestAnimationFrame(() => {
+            captureZoomDefaults();
+            applyInverseZoomScaling();
+          });
+        }, 80);
+      });
+    }
+
+    function fitNetwork(animate = true) {
+      if (network && visNodes && visNodes.length > 0) {
+        network.setSize('100%', '100%');
+        network.fit({ nodes: visNodes.getIds(), animation: animate ? { duration: 500, easingFunction: 'easeInOutQuad' } : false });
+      }
+    }
+
+    function toggleLabels() {
+      labelsVisible = !labelsVisible;
+      document.getElementById('labels-btn-text').textContent = labelsVisible ? 'Labels: ON' : 'Labels: OFF';
+      if (visNodes) {
+        visNodes.update(Object.entries(rawLocations).map(([idStr, info]) => ({
+          id: parseInt(idStr),
+          label: labelsVisible ? info.place : ''
+        })));
+      }
+      if (visEdges) {
+        visEdges.update(visEdges.get().map(e => ({
+          id: e.id,
+          label: labelsVisible ? `${e.distance} km` : ''
+        })));
+      }
+      scheduleInverseZoomScaling();
+    }
+
+    function toggleRoads() {
+      roadsVisible = !roadsVisible;
+      document.getElementById('roads-btn-text').textContent = roadsVisible ? 'Roads: ON' : 'Roads: OFF';
+      if (visEdges) {
+        visEdges.update(visEdges.get().map(e => ({ id: e.id, hidden: !roadsVisible })));
+      }
+    }
+
+    function selectNodeForModification(nodeId) {
+      selectedNodeId = nodeId;
+      const editSel = document.getElementById('edit-loc-select');
+      const remSel = document.getElementById('remove-loc-select');
+      if (editSel) {
+        editSel.value = String(nodeId);
+        onEditLocationSelectChange();
+      }
+      if (remSel) remSel.value = String(nodeId);
+
+      if (visNodes) {
+        visNodes.update(visNodes.get().map(n => ({
+          id: n.id,
+          color: n.id === selectedNodeId
+            ? { background: '#f59e0b', border: '#b45309', highlight: { background: '#fbbf24', border: '#92400e' } }
+            : { background: '#0c2340', border: '#1e3a8a', highlight: { background: '#1e3a8a', border: '#0284c7' } }
+        })));
+      }
+    }
+
+    function getSortedLocationEntries() {
+      return Object.entries(rawLocations || {})
+        .map(([idStr, info]) => ({ id: parseInt(idStr), info }))
+        .sort((a, b) => (a.info.place || '').localeCompare(b.info.place || ''));
+    }
+
+    function buildLocationOptionsHtml(placeholder, selectedVal = '') {
+      const opts = [`<option value="">${placeholder}</option>`];
+      for (const { id, info } of getSortedLocationEntries()) {
+        const sel = String(id) === String(selectedVal) ? ' selected' : '';
+        const safeName = String(info.place || `Node ${id}`).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        opts.push(`<option value="${id}"${sel}>${safeName} (Node ${id})</option>`);
+      }
+      return opts.join('');
+    }
+
+    function populateAllDropdowns() {
+      document.querySelectorAll('#new-roads-list .road-neighbor-select').forEach(sel => {
+        sel.innerHTML = buildLocationOptionsHtml('Select neighbor...', sel.value);
+      });
+      const editSel = document.getElementById('edit-loc-select');
+      if (editSel) {
+        editSel.innerHTML = buildLocationOptionsHtml('Select location to edit...', editSel.value);
+        onEditLocationSelectChange();
+      }
+      const fromSel = document.getElementById('road-from-select');
+      const toSel = document.getElementById('road-to-select');
+      if (fromSel) fromSel.innerHTML = buildLocationOptionsHtml('Select origin node...', fromSel.value);
+      if (toSel) toSel.innerHTML = buildLocationOptionsHtml('Select destination node...', toSel.value);
+
+      const remSel = document.getElementById('remove-loc-select');
+      if (remSel) remSel.innerHTML = buildLocationOptionsHtml('Select location to remove...', remSel.value);
+    }
+
+    function setStatus(id, message, isError = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError
+        ? 'text-xs px-3 py-2 rounded-lg font-medium bg-rose-50 text-rose-800 border border-rose-200'
+        : 'text-xs px-3 py-2 rounded-lg font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+      el.classList.remove('hidden');
+    }
+
+    // ---- 1. ADD LOCATION ----
+    function addNewRoadRow() {
+      const list = document.getElementById('new-roads-list');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'new-road-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200';
+      row.innerHTML = `
+        <div class="sm:col-span-5">
+          <select class="road-neighbor-select w-full px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">${buildLocationOptionsHtml('Select neighbor...')}</select>
+        </div>
+        <div class="sm:col-span-4">
+          <select class="road-direction-select w-full px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+            <option value="bidirectional">Two-Way (↔)</option>
+            <option value="outgoing">One-Way Out (New → Nbr)</option>
+            <option value="incoming">One-Way In (Nbr → New)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <input type="number" step="0.01" min="0.01" placeholder="km" class="road-distance-input w-full px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+        </div>
+        <div class="sm:col-span-1 flex justify-end">
+          <button type="button" onclick="this.closest('.new-road-row').remove()" class="text-slate-400 hover:text-rose-600 font-bold px-1 cursor-pointer">&times;</button>
+        </div>
+      `;
+      list.appendChild(row);
+    }
+
+    async function submitNewLocation(event) {
+      event.preventDefault();
+      const place = document.getElementById('new-loc-name').value.trim();
+      const x = parseFloat(document.getElementById('new-loc-lat').value);
+      const y = parseFloat(document.getElementById('new-loc-lng').value);
+      const roads = [];
+      for (const row of document.querySelectorAll('#new-roads-list .new-road-row')) {
+        const nbrRaw = row.querySelector('.road-neighbor-select').value;
+        const distRaw = row.querySelector('.road-distance-input').value;
+        if (!nbrRaw && !distRaw) continue;
+        roads.push({
+          neighbor_id: parseInt(nbrRaw),
+          direction: row.querySelector('.road-direction-select').value,
+          distance: parseFloat(distRaw)
+        });
+      }
+      try {
+        const res = await fetch('/api/locations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ place, x, y, roads })
+        });
+        const data = await res.json();
+        if (!res.ok) return setStatus('add-location-status', data.error || 'Failed to add location.', true);
+        applyGraphData(data.graph);
+        document.getElementById('add-location-form').reset();
+        document.getElementById('new-roads-list').innerHTML = '';
+        addNewRoadRow();
+        setStatus('add-location-status', `✓ Added "${data.location.place}" (Node ${data.location.id}).`);
+      } catch {
+        setStatus('add-location-status', 'Unable to reach backend server.', true);
+      }
+    }
+
+    // ---- 2. EDIT LOCATION ----
+    function onEditLocationSelectChange() {
+      const id = parseInt(document.getElementById('edit-loc-select').value);
+      const info = rawLocations[id];
+      if (!info) return;
+      document.getElementById('edit-loc-name').value = info.place || '';
+      document.getElementById('edit-loc-lat').value = info.x ?? '';
+      document.getElementById('edit-loc-lng').value = info.y ?? '';
+      document.getElementById('edit-loc-size').value = info.size ?? 15;
+    }
+
+    async function submitEditLocation(event) {
+      event.preventDefault();
+      const nodeId = parseInt(document.getElementById('edit-loc-select').value);
+      const place = document.getElementById('edit-loc-name').value.trim();
+      const x = parseFloat(document.getElementById('edit-loc-lat').value);
+      const y = parseFloat(document.getElementById('edit-loc-lng').value);
+      const size = parseFloat(document.getElementById('edit-loc-size').value);
+      try {
+        const res = await fetch('/api/locations/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: nodeId, place, x, y, size })
+        });
+        const data = await res.json();
+        if (!res.ok) return setStatus('edit-location-status', data.error || 'Failed to update location.', true);
+        applyGraphData(data.graph);
+        setStatus('edit-location-status', `✓ Updated "${data.location.place}" (Node ${data.location.id}).`);
+      } catch {
+        setStatus('edit-location-status', 'Unable to reach backend server.', true);
+      }
+    }
+
+    // ---- 3. MANAGE ROADS ----
+    function onManageRoadSelectionChange() {
+      const fromId = parseInt(document.getElementById('road-from-select').value);
+      const toId = parseInt(document.getElementById('road-to-select').value);
+      if (!fromId || !toId || !rawLocations[fromId]) return;
+      const match = (rawLocations[fromId].neighbors || []).find(n => parseInt(n[0]) === toId);
+      if (match) {
+        document.getElementById('road-distance-input').value = match[1];
+      }
+    }
+
+    async function submitManageRoad(event) {
+      event.preventDefault();
+      const fromId = parseInt(document.getElementById('road-from-select').value);
+      const toId = parseInt(document.getElementById('road-to-select').value);
+      const direction = document.getElementById('road-direction-select').value;
+      const distance = parseFloat(document.getElementById('road-distance-input').value);
+      try {
+        const res = await fetch('/api/roads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from_id: fromId, to_id: toId, direction, distance })
+        });
+        const data = await res.json();
+        if (!res.ok) return setStatus('manage-road-status', data.error || 'Failed to save road.', true);
+        applyGraphData(data.graph);
+        setStatus('manage-road-status', `✓ Saved road (${fromId} → ${toId}, ${distance} km).`);
+      } catch {
+        setStatus('manage-road-status', 'Unable to reach backend server.', true);
+      }
+    }
+
+    async function submitRemoveRoad() {
+      const fromId = parseInt(document.getElementById('road-from-select').value);
+      const toId = parseInt(document.getElementById('road-to-select').value);
+      const direction = document.getElementById('road-direction-select').value;
+      if (!fromId || !toId) return setStatus('manage-road-status', 'Select both From and To nodes.', true);
+      try {
+        const res = await fetch('/api/roads/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from_id: fromId, to_id: toId, direction })
+        });
+        const data = await res.json();
+        if (!res.ok) return setStatus('manage-road-status', data.error || 'Failed to remove road.', true);
+        applyGraphData(data.graph);
+        setStatus('manage-road-status', `✓ Removed road between Node ${fromId} and Node ${toId}.`);
+      } catch {
+        setStatus('manage-road-status', 'Unable to reach backend server.', true);
+      }
+    }
+
+    // ---- 4. REMOVE LOCATION ----
+    async function submitRemoveLocation(event) {
+      event.preventDefault();
+      const nodeId = parseInt(document.getElementById('remove-loc-select').value);
+      if (!nodeId) return setStatus('remove-location-status', 'Select a location to remove.', true);
+      try {
+        const res = await fetch('/api/locations/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: nodeId })
+        });
+        const data = await res.json();
+        if (!res.ok) return setStatus('remove-location-status', data.error || 'Failed to remove location.', true);
+        if (selectedNodeId === nodeId) selectedNodeId = null;
+        applyGraphData(data.graph);
+        setStatus('remove-location-status', `✓ Removed "${data.removed.place}" (Node ${data.removed.id}), bridged ${data.removed.bridged_roads} road(s).`);
+      } catch {
+        setStatus('remove-location-status', 'Unable to reach backend server.', true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      addNewRoadRow();
+      try {
+        await loadGraph();
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

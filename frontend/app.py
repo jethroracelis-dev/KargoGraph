@@ -32,6 +32,10 @@ try:
         adj_list,
         plan_multi_stop_route,
         add_new_location_with_roads,
+        update_location,
+        remove_location,
+        upsert_road,
+        remove_road,
         ROUTE_ALGORITHMS,
         MAX_STOPS,
     )
@@ -43,6 +47,10 @@ except Exception as e:
     adj_list = {}
     plan_multi_stop_route = None
     add_new_location_with_roads = None
+    update_location = None
+    remove_location = None
+    upsert_road = None
+    remove_road = None
     ROUTE_ALGORITHMS = {}
     MAX_STOPS = 10
 
@@ -88,7 +96,7 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
 
         # Serve any known frontend HTML or JS file directly
         FRONTEND_PAGES = {
-            "/plan_route.html", "/about.html",
+            "/plan_route.html", "/modify_map.html", "/about.html",
             "/saved_routes.html", "/account.html",
             "/auth.js",
         }
@@ -203,6 +211,79 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
                     persist=True,
                 )
                 self._send_json(201, {"location": new_loc, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/locations/remove":
+            if remove_location is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                node_id = int(params.get("node_id"))
+                if node_id not in locations_meta:
+                    self._send_json(404, {"error": f"Location Node {node_id} does not exist."})
+                    return
+                removed = remove_location(node_id, persist=True)
+                self._send_json(200, {"removed": removed, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/locations/update":
+            if update_location is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                node_id = int(params.get("node_id"))
+                updated = update_location(
+                    node_id=node_id,
+                    place=params.get("place"),
+                    x=params.get("x"),
+                    y=params.get("y"),
+                    size=params.get("size"),
+                    persist=True,
+                )
+                self._send_json(200, {"location": updated, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/roads":
+            if upsert_road is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                road = upsert_road(
+                    node_a=int(params.get("from_id")),
+                    node_b=int(params.get("to_id")),
+                    distance=float(params.get("distance")),
+                    direction=params.get("direction", "bidirectional"),
+                    persist=True,
+                )
+                self._send_json(200, {"road": road, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/roads/remove":
+            if remove_road is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                node_a = int(params.get("from_id"))
+                node_b = int(params.get("to_id"))
+                direction = params.get("direction", "bidirectional")
+                remove_road(node_a, node_b, direction=direction, persist=True)
+                self._send_json(200, {"graph": get_graph_dict()})
                 return
             except Exception as e:
                 self._send_json(400, {"error": str(e)})

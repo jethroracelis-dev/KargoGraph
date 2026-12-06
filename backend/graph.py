@@ -40,10 +40,12 @@ def add_road(node_a, node_b, distance, length: float = None, bidirectional: bool
         }
     graph.add_edge(node_a, node_b, **edge_kwargs)
 
-def remove_location(node_id: int):
-    """Removes a location and bridges its incoming/outgoing roads to preserve connectivity."""
+def remove_location(node_id: int, persist: bool = False):
+    """Removes a location and bridges its incoming/outgoing roads when no direct road already exists."""
     if node_id not in adj_list and node_id not in locations_meta:
-        return
+        return None
+
+    removed_place = locations_meta.get(node_id, {}).get("place", f"Node {node_id}")
 
     incoming = []
     for src_id, neighbors in adj_list.items():
@@ -59,6 +61,7 @@ def remove_location(node_id: int):
         if nbr_id != node_id
     ]
 
+    bridged_roads = 0
     for src_id, w_in in incoming:
         for dst_id, w_out in outgoing:
             if src_id == dst_id:
@@ -66,22 +69,9 @@ def remove_location(node_id: int):
             combined_dist = round(w_in + w_out, 6)
 
             existing_adj = {nbr: d for nbr, d in adj_list.get(src_id, [])}
-            if dst_id not in existing_adj or combined_dist < existing_adj[dst_id]:
-                new_neighbors = [(nbr, d) for nbr, d in adj_list.get(src_id, []) if nbr != dst_id]
-                new_neighbors.append((dst_id, combined_dist))
-                adj_list[src_id] = new_neighbors
-
-            if src_id in locations_meta:
-                best_dist = (
-                    existing_adj[dst_id]
-                    if dst_id in existing_adj and existing_adj[dst_id] <= combined_dist
-                    else combined_dist
-                )
-                meta_neighbors = [
-                    nbr for nbr in locations_meta[src_id]["neighbors"] if int(nbr[0]) != dst_id
-                ]
-                meta_neighbors.append([dst_id, best_dist])
-                locations_meta[src_id]["neighbors"] = meta_neighbors
+            if dst_id not in existing_adj:
+                _upsert_directed_neighbor(src_id, dst_id, combined_dist)
+                bridged_roads += 1
 
     for src_id in adj_list:
         if src_id == node_id:
@@ -111,29 +101,119 @@ def remove_location(node_id: int):
             bidirectional=bidirectional,
         )
 
-def remove_road(node_a: int, node_b: int):
-    """Removes an edge from the adjacency list of both nodes it is associated with."""
+    if persist:
+        save_graph_data()
+
+    return {"id": node_id, "place": removed_place, "bridged_roads": bridged_roads}
+
+def _rebuild_pyvis_edges():
+    """Rebuilds Pyvis graph.edges from _build_display_edges()."""
+    graph.edges.clear()
+    for node_a, node_b, dist, shorter_dist, bidirectional in _build_display_edges():
+        add_road(
+            node_a,
+            node_b,
+            dist,
+            length=round(shorter_dist * EDGE_LENGTH_SCALE, 2),
+            bidirectional=bidirectional,
+        )
+
+def remove_road(node_a: int, node_b: int, direction: str = "bidirectional", persist: bool = False):
+    """Removes a directed or bidirectional road between node_a and node_b."""
+    direction_clean = str(direction or "bidirectional").strip().lower()
+    if direction_clean not in ("bidirectional", "outgoing"):
+        raise ValueError(f"Invalid direction '{direction}'.")
+
     if node_a in adj_list:
         adj_list[node_a] = [(nbr, dist) for nbr, dist in adj_list[node_a] if nbr != node_b]
-    if node_b in adj_list:
-        adj_list[node_b] = [(nbr, dist) for nbr, dist in adj_list[node_b] if nbr != node_a]
-
     if node_a in locations_meta:
         locations_meta[node_a]["neighbors"] = [
             nbr for nbr in locations_meta[node_a]["neighbors"] if int(nbr[0]) != node_b
         ]
-    if node_b in locations_meta:
-        locations_meta[node_b]["neighbors"] = [
-            nbr for nbr in locations_meta[node_b]["neighbors"] if int(nbr[0]) != node_a
-        ]
 
-    graph.edges[:] = [
-        e for e in graph.edges
-        if not (
-            (e.get("from") == node_a and e.get("to") == node_b)
-            or (e.get("from") == node_b and e.get("to") == node_a)
-        )
-    ]
+    if direction_clean == "bidirectional":
+        if node_b in adj_list:
+            adj_list[node_b] = [(nbr, dist) for nbr, dist in adj_list[node_b] if nbr != node_a]
+        if node_b in locations_meta:
+            locations_meta[node_b]["neighbors"] = [
+                nbr for nbr in locations_meta[node_b]["neighbors"] if int(nbr[0]) != node_a
+            ]
+
+    _rebuild_pyvis_edges()
+    if persist:
+        save_graph_data()
+
+def update_location(node_id: int, place: str = None, x: float = None, y: float = None, size: float = None, persist: bool = True):
+    """Updates an existing location's name, coordinates, and/or display size."""
+    if node_id not in locations_meta:
+        raise ValueError(f"Location Node {node_id} does not exist.")
+
+    info = locations_meta[node_id]
+    if place is not None:
+        place_clean = str(place).strip()
+        if not place_clean:
+            raise ValueError("Location name cannot be empty.")
+        info["place"] = place_clean
+
+    if x is not None:
+        x_val = float(x)
+        if not math.isfinite(x_val):
+            raise ValueError("Latitude (x) must be a finite number.")
+        info["x"] = x_val
+
+    if y is not None:
+        y_val = float(y)
+        if not math.isfinite(y_val):
+            raise ValueError("Longitude (y) must be a finite number.")
+        info["y"] = y_val
+
+    if size is not None:
+        size_val = float(size)
+        if not math.isfinite(size_val) or size_val <= 0:
+            raise ValueError("Node size must be greater than 0.")
+        info["size"] = size_val
+
+    for node in graph.nodes:
+        if node.get("id") == node_id:
+            node["label"] = info["place"]
+            node["size"] = info.get("size", DEFAULT_NODE_SIZE)
+            if info["x"] is not None and info["y"] is not None:
+                node["x"] = info["x"] * 100
+                node["y"] = info["y"] * 100
+                node["fixed"] = True
+            break
+
+    if persist:
+        save_graph_data()
+
+    return info
+
+def upsert_road(node_a: int, node_b: int, distance: float, direction: str = "bidirectional", persist: bool = True):
+    """Adds or updates a directed or bidirectional road between two existing nodes."""
+    if node_a not in locations_meta:
+        raise ValueError(f"Origin Node {node_a} does not exist.")
+    if node_b not in locations_meta:
+        raise ValueError(f"Destination Node {node_b} does not exist.")
+    if node_a == node_b:
+        raise ValueError("Origin and destination nodes must be different.")
+
+    dist_val = round(float(distance), 6)
+    if not math.isfinite(dist_val) or dist_val <= 0:
+        raise ValueError("Road distance must be greater than 0.")
+
+    direction_clean = str(direction or "bidirectional").strip().lower()
+    if direction_clean not in ("bidirectional", "outgoing"):
+        raise ValueError(f"Invalid direction '{direction}'.")
+
+    _upsert_directed_neighbor(node_a, node_b, dist_val)
+    if direction_clean == "bidirectional":
+        _upsert_directed_neighbor(node_b, node_a, dist_val)
+
+    _rebuild_pyvis_edges()
+    if persist:
+        save_graph_data()
+
+    return {"from": node_a, "to": node_b, "distance": dist_val, "direction": direction_clean}
 
 def _upsert_directed_neighbor(src_id: int, dst_id: int, distance: float):
     """Inserts or updates a directed edge src_id -> dst_id in both adj_list and locations_meta."""

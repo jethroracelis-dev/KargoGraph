@@ -13,7 +13,9 @@ from backend.graph import (
     load_graph_data,
     get_graph_dict,
     add_location,
+    update_location,
     remove_location,
+    upsert_road,
     remove_road,
     sequential_dijkstra,
     sequential_nearest_neighbor_dijkstra,
@@ -101,6 +103,14 @@ class TestDijkstra(unittest.TestCase):
         self.assertAlmostEqual(dist, 2.3, places=6)
         self.assertEqual(path, [1, 3])
 
+    def test_remove_location_does_not_override_existing_direct_road(self):
+        # 21 -> 23 = 0.12, 23 -> 24 = 0.03 (sum 0.15), while 21 -> 24 = 0.17 already exists
+        remove_location(23)
+        nbrs_21 = dict(graph_module.adj_list[21])
+        self.assertNotIn(23, nbrs_21)
+        # Existing 21 -> 24 (0.17) must remain untouched rather than being redefined to 0.15
+        self.assertAlmostEqual(nbrs_21[24], 0.17, places=6)
+
     def test_remove_road_updates_both_nodes(self):
         # 1 <-> 2 is bidirectional in locations.json
         remove_road(1, 2)
@@ -115,6 +125,17 @@ class TestDijkstra(unittest.TestCase):
         dist, path = dijkstra(1, 2)
         self.assertEqual(dist, float("inf"))
         self.assertEqual(path, [])
+
+    def test_update_location_and_upsert_road(self):
+        updated = update_location(1, place="Updated Outlet", x=14.1, y=121.2, size=33, persist=False)
+        self.assertEqual(updated["place"], "Updated Outlet")
+        self.assertEqual(updated["x"], 14.1)
+        self.assertEqual(updated["y"], 121.2)
+        self.assertEqual(updated["size"], 33.0)
+
+        upsert_road(1, 3, 1.5, direction="outgoing", persist=False)
+        self.assertEqual(dict(graph_module.adj_list[1])[3], 1.5)
+        self.assertNotIn(1, dict(graph_module.adj_list[3]))
 
     def test_bidirectional_display_edges(self):
         graph_dict = get_graph_dict()

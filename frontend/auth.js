@@ -147,7 +147,7 @@ const KGAuth = {
 /* ── Navbar injection ── */
 /**
  * Call injectNavbar(activePage) from each page.
- * activePage: "home" | "plan" | "saved" | "about" | "account"
+ * activePage: "home" | "plan" | "modify" | "saved" | "about" | "account"
  */
 function injectNavbar(activePage) {
   const sess = KGAuth.session();
@@ -156,6 +156,7 @@ function injectNavbar(activePage) {
   const navItems = [
     { id: "home",    href: "home.html",         label: "Home",         icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>` },
     { id: "plan",    href: "plan_route.html",    label: "Plan a Route", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>` },
+    { id: "modify",  href: "modify_map.html",    label: "Modify Map",   icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>` },
     { id: "saved",   href: "saved_routes.html",  label: "Saved Routes", icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>` },
     { id: "about",   href: "about.html",         label: "About",        icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
     {
