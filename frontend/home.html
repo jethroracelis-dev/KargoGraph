@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KargoGraph – Home</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Work+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#f0f5fa',100:'#e1ecf6',200:'#c3daee',300:'#95c0e2',400:'#60a0d2',500:'#3b83c2',600:'#2768a7',700:'#1e5287',800:'#1b4570',900:'#0c2340',950:'#061324' },
+            accent: { cyan:'#0284c7', sky:'#38bdf8' }
+          },
+          fontFamily: {
+            sans: ['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'],
+            heading: ['Montserrat','Impact','Arial Black','sans-serif'],
+            worksans: ['Work Sans','sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .brand-title { font-family:'Montserrat',sans-serif; letter-spacing:-0.04em; }
+    .skewed-tag  { transform:skewX(-12deg); }
+    .skewed-tag>span { transform:skewX(12deg); display:inline-block; }
+
+    /* ── Animated menu items ── */
+    .animated-nav-menu { display:flex; flex-direction:column; gap:14px; }
+
+    .nav-item-animated {
+      position: relative;
+      background: linear-gradient(135deg,#0c2340 0%,#1e5287 100%);
+      border-radius: 12px;
+      /* visible border so the outline glow has something to sit on */
+      border: 1.5px solid rgba(59,130,246,0.25);
+      cursor: pointer;
+      overflow: visible;
+      transform: translateX(0);
+      transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+    }
+
+    /* Outline-only rainbow glow — uses mask to cut out the interior */
+    .nav-item-animated::before {
+      content:'';
+      pointer-events:none;
+      position:absolute;
+      inset:-2px;
+      border-radius:14px;
+      background: linear-gradient(45deg,#ff0000,#ff7300,#fffb00,#48ff00,#00ffd5,#002bff,#7a00ff,#ff00c8,#ff0000);
+      background-size:400%;
+      animation: glowing 18s linear infinite;
+      opacity:0;
+      transition:opacity .3s ease-in-out;
+      /* knock out interior so only the border ring shows */
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor;
+      mask-composite:exclude;
+      padding:2px;
+    }
+
+    @keyframes glowing {
+      0%   { background-position:0 0; }
+      50%  { background-position:400% 0; }
+      100% { background-position:0 0; }
+    }
+
+    .nav-item-animated:hover { transform:translateX(24px); box-shadow:0 8px 22px -4px rgba(12,35,64,.35); }
+    .nav-item-animated:hover::before { opacity:1; }
+
+    .nav-link-content {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:15px 20px; width:100%; color:white;
+      text-decoration:none; border-radius:11px;
+      transition:padding .3s ease;
+    }
+    .nav-item-animated:hover .nav-link-content { padding:18px 22px; }
+
+    .bg-grid-pattern {
+      background-image:radial-gradient(rgba(12,35,64,.07) 1px,transparent 1px);
+      background-size:24px 24px;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans bg-grid-pattern">
+
+  <div id="navbar-placeholder"></div>
+
+  <!-- ── MAIN ── -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col justify-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+      <!-- Left: Branding & intro -->
+      <div class="lg:col-span-6 space-y-6">
+
+        <div class="inline-flex items-center gap-2 bg-brand-50 border border-brand-200 px-3.5 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-bold text-brand-900 tracking-wide uppercase">CPE 411 / CPE 3104 DSA Project</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <img src="Logo.PNG" alt="KargoGraph Logo" class="h-20 w-auto object-contain drop-shadow-sm rounded-lg" onerror="this.style.display='none'">
+          <div>
+            <h1 class="brand-title text-4xl sm:text-5xl font-black text-brand-900 tracking-tight leading-none uppercase">
+              KARGO<span class="text-sky-600">GRAPH</span>
+            </h1>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-1">
+              Fuel-Efficient Logistics Route Optimizer
+            </p>
+          </div>
+        </div>
+
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Welcome to KargoGraph! This web app leverages variations of
+          <strong>Dijkstra's Shortest Path Algorithm</strong> on mixed weighted graphs to
+          calculate optimal delivery routes, minimize total fuel consumption, and reduce
+          operational transit costs across regional distribution hubs.
+        </p>
+
+        <!-- Metric badges -->
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-center">
+            <span class="block text-xl font-black text-brand-900">0.12 L/km</span>
+            <span class="text-[11px] font-medium text-slate-500">Fuel Model</span>
+          </div>
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-center">
+            <span class="block text-lg font-black text-sky-600">O((V+E)logV)</span>
+            <span class="text-[11px] font-medium text-slate-500">Dijkstra's Algorithm</span>
+          </div>
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm text-center">
+            <span class="block text-xl font-black text-emerald-600">₱65.50/L</span>
+            <span class="text-[11px] font-medium text-slate-500">Tariff Standard</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Animated portal menu -->
+      <div class="lg:col-span-6 flex flex-col justify-center">
+        <div class="bg-white/80 backdrop-blur-sm p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-lg">
+
+          <div class="mb-5 border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-extrabold text-brand-900">Let's get started!</h3>
+          </div>
+
+          <!-- THE ANIMATED MENU -->
+          <ul class="animated-nav-menu">
+
+            <!-- Plan a Route -->
+            <li class="nav-item-animated">
+              <a href="plan_route.html" class="nav-link-content group">
+                <div class="flex items-center space-x-3.5">
+                  <div class="w-10 h-10 rounded-lg bg-sky-500/20 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                  </div>
+                  <div>
+                    <span class="block text-base font-bold font-worksans text-white">Plan a Route</span>
+                    <span class="text-xs text-sky-200">Calculate shortest path &amp; fuel metrics</span>
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-sky-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </a>
+            </li>
+
+            <!-- Modify Map -->
+            <li class="nav-item-animated">
+              <a href="modify_map.html" class="nav-link-content group">
+                <div class="flex items-center space-x-3.5">
+                  <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </div>
+                  <div>
+                    <span class="block text-base font-bold font-worksans text-white">Modify Map</span>
+                    <span class="text-xs text-purple-200">Customize network hubs and road connections</span>
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-purple-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </a>
+            </li>
+
+            <!-- Saved Routes -->
+            <li class="nav-item-animated">
+              <a href="saved_routes.html" class="nav-link-content group">
+                <div class="flex items-center space-x-3.5">
+                  <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                  </div>
+                  <div>
+                    <span class="block text-base font-bold font-worksans text-white">Saved Routes</span>
+                    <span class="text-xs text-emerald-200">View your bookmarked delivery routes</span>
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-emerald-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </a>
+            </li>
+
+            <!-- About -->
+            <li class="nav-item-animated">
+              <a href="about.html" class="nav-link-content group">
+                <div class="flex items-center space-x-3.5">
+                  <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </div>
+                  <div>
+                    <span class="block text-base font-bold font-worksans text-white">About</span>
+                    <span class="text-xs text-amber-200">Gain insights about the project</span>
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-amber-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </a>
+            </li>
+
+            <!-- Account / Log In -->
+            <li class="nav-item-animated" id="home-account-item">
+              <a href="account.html" class="nav-link-content group">
+                <div class="flex items-center space-x-3.5">
+                  <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </div>
+                  <div>
+                    <span class="block text-base font-bold font-worksans text-white" id="home-account-label">Log In</span>
+                    <span class="text-xs text-indigo-200" id="home-account-sub">Sign in to save routes</span>
+                  </div>
+                </div>
+                <svg class="w-5 h-5 text-indigo-300 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </a>
+            </li>
+
+          </ul>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      &copy; 2026 KargoGraph | Group 5: Ayap, Lastimozo, Racelis | CPE 3104 Data Structures &amp; Algorithms
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    injectNavbar("home");
+
+    // Update account menu item based on login state
+    const sess = KGAuth.session();
+    if (sess) {
+      document.getElementById("home-account-label").textContent = sess.username;
+      document.getElementById("home-account-sub").textContent   = "View or manage your account";
+    }
+  </script>
+</body>
+</html>

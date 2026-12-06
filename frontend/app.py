@@ -25,13 +25,34 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 try:
-    from backend.graph import dijkstra, get_graph_dict, locations_meta, adj_list
+    from backend.graph import (
+        dijkstra,
+        get_graph_dict,
+        locations_meta,
+        adj_list,
+        plan_multi_stop_route,
+        add_new_location_with_roads,
+        update_location,
+        remove_location,
+        upsert_road,
+        remove_road,
+        ROUTE_ALGORITHMS,
+        MAX_STOPS,
+    )
 except Exception as e:
     print(f"[Warning] Error importing from backend.graph: {e}")
     dijkstra = None
     get_graph_dict = None
     locations_meta = {}
     adj_list = {}
+    plan_multi_stop_route = None
+    add_new_location_with_roads = None
+    update_location = None
+    remove_location = None
+    upsert_road = None
+    remove_road = None
+    ROUTE_ALGORITHMS = {}
+    MAX_STOPS = 10
 
 PORT = 5000
 HOST = "127.0.0.1"
@@ -60,20 +81,32 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        # Route 1: Serve Main UI
-        if path in ("/", "/index.html"):
-            index_file = FRONTEND_DIR / "index.html"
-            if index_file.exists():
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                content = index_file.read_bytes()
-                self.send_header("Content-Length", str(len(content)))
-                self.end_headers()
-                self.wfile.write(content)
+        # Route 1: Serve Main UI Pages
+        if path in ("/", "/home.html", "/index.html"):
+            home_file = FRONTEND_DIR / "home.html"
+            if home_file.exists():
+                self._serve_static_file(home_file)
                 return
-            else:
-                self.send_error(404, "frontend/index.html not found.")
+            fallback_file = FRONTEND_DIR / "plan_route.html"
+            if fallback_file.exists():
+                self._serve_static_file(fallback_file)
                 return
+            self.send_error(404, "Homepage not found.")
+            return
+
+        # Serve any known frontend HTML or JS file directly
+        FRONTEND_PAGES = {
+            "/plan_route.html", "/modify_map.html", "/about.html",
+            "/saved_routes.html", "/account.html",
+            "/auth.js",
+        }
+        if path in FRONTEND_PAGES:
+            f = FRONTEND_DIR / path.lstrip("/")
+            if f.exists():
+                self._serve_static_file(f)
+                return
+            self.send_error(404, f"{path} not found.")
+            return
 
         # Route 2: API - Get Graph Structure
         if path == "/api/graph":
@@ -89,9 +122,15 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         # Route 3: API - Calculate Route via GET query params
         if path == "/api/route":
             try:
-                start_id = int(query.get("start", [None])[0])
-                dest_id = int(query.get("destination", [None])[0])
-                result = self._calculate_route_response(start_id, dest_id)
+                stops_param = query.get("stops", [None])[0]
+                mode = query.get("mode", ["ordered_exact"])[0]
+                if stops_param:
+                    stops = [int(x.strip()) for x in stops_param.split(",") if x.strip()]
+                else:
+                    start_id = int(query.get("start", [None])[0])
+                    dest_id = int(query.get("destination", [None])[0])
+                    stops = [start_id, dest_id]
+                result = self._calculate_route_response(stops, mode=mode)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 payload = json.dumps(result).encode("utf-8")
@@ -127,33 +166,127 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         # Fallback to standard handler
         return super().do_GET()
 
+    def _send_json(self, status_code: int, data: dict):
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        payload = json.dumps(data).encode("utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
 
         if path == "/api/route":
-            content_length = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
             try:
                 params = json.loads(body)
-                start_id = int(params.get("start"))
-                dest_id = int(params.get("destination"))
-                result = self._calculate_route_response(start_id, dest_id)
-
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                payload = json.dumps(result).encode("utf-8")
-                self.send_header("Content-Length", str(len(payload)))
-                self.end_headers()
-                self.wfile.write(payload)
+                mode = params.get("mode", "ordered_exact")
+                if "stops" in params and isinstance(params["stops"], list):
+                    stops = [int(x) for x in params["stops"]]
+                else:
+                    start_id = int(params.get("start"))
+                    dest_id = int(params.get("destination"))
+                    stops = [start_id, dest_id]
+                result = self._calculate_route_response(stops, mode=mode)
+                self._send_json(200, result)
                 return
             except Exception as e:
-                self.send_response(400)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                error_resp = json.dumps({"error": str(e)}).encode("utf-8")
-                self.send_header("Content-Length", str(len(error_resp)))
-                self.end_headers()
-                self.wfile.write(error_resp)
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/locations":
+            if add_new_location_with_roads is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                new_loc = add_new_location_with_roads(
+                    place=params.get("place"),
+                    x=params.get("x"),
+                    y=params.get("y"),
+                    roads=params.get("roads", []),
+                    persist=True,
+                )
+                self._send_json(201, {"location": new_loc, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/locations/remove":
+            if remove_location is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                node_id = int(params.get("node_id"))
+                if node_id not in locations_meta:
+                    self._send_json(404, {"error": f"Location Node {node_id} does not exist."})
+                    return
+                removed = remove_location(node_id, persist=True)
+                self._send_json(200, {"removed": removed, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/locations/update":
+            if update_location is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                node_id = int(params.get("node_id"))
+                updated = update_location(
+                    node_id=node_id,
+                    place=params.get("place"),
+                    x=params.get("x"),
+                    y=params.get("y"),
+                    size=params.get("size"),
+                    persist=True,
+                )
+                self._send_json(200, {"location": updated, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/roads":
+            if upsert_road is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                road = upsert_road(
+                    node_a=int(params.get("from_id")),
+                    node_b=int(params.get("to_id")),
+                    distance=float(params.get("distance")),
+                    direction=params.get("direction", "bidirectional"),
+                    persist=True,
+                )
+                self._send_json(200, {"road": road, "graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+                return
+
+        if path == "/api/roads/remove":
+            if remove_road is None or get_graph_dict is None:
+                self._send_json(503, {"error": "Backend graph module unavailable."})
+                return
+            try:
+                params = json.loads(body)
+                node_a = int(params.get("from_id"))
+                node_b = int(params.get("to_id"))
+                direction = params.get("direction", "bidirectional")
+                remove_road(node_a, node_b, direction=direction, persist=True)
+                self._send_json(200, {"graph": get_graph_dict()})
+                return
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
                 return
 
         self.send_error(404, "API endpoint not found")
@@ -177,12 +310,22 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
-    def _calculate_route_response(self, start_id: int, dest_id: int):
-        """Executes Dijkstra's algorithm from backend.graph and prepares detailed metrics."""
-        if dijkstra is None:
-            raise RuntimeError("Backend Dijkstra algorithm is not loaded.")
+    def _calculate_route_response(self, stops: list, mode: str = "ordered_exact"):
+        """Executes the selected Dijkstra variation from backend.graph and prepares detailed metrics."""
+        if plan_multi_stop_route is None:
+            raise RuntimeError("Backend routing algorithm is not loaded.")
 
-        total_distance, path = dijkstra(start_id, dest_id)
+        if not stops or len(stops) < 2:
+            raise ValueError("At least 2 locations (start and destination) are required.")
+        if len(stops) > MAX_STOPS:
+            raise ValueError(f"At most {MAX_STOPS} locations are allowed.")
+        if mode not in ROUTE_ALGORITHMS:
+            raise ValueError(f"Unsupported routing mode: {mode}")
+
+        algo_label, _ = ROUTE_ALGORITHMS[mode]
+        start_id = stops[0]
+        dest_id = stops[-1]
+        total_distance, path, steps = plan_multi_stop_route(stops, mode=mode)
 
         if total_distance == float("inf") or not path:
             return {
@@ -190,10 +333,14 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
                 "reachable": False,
                 "start": start_id,
                 "destination": dest_id,
+                "stops": stops,
+                "mode": mode,
+                "steps": steps,
                 "total_distance": None,
                 "path": [],
                 "hops": [],
-                "message": f"No accessible route found between Stop {start_id} and Stop {dest_id}."
+                "algorithm": algo_label,
+                "message": f"No accessible route found for stops {stops}."
             }
 
         # Build detailed step-by-step hops
@@ -202,7 +349,7 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
         for i in range(len(path)):
             curr_id = path[i]
             curr_info = locations_meta.get(curr_id, {})
-            curr_name = curr_info.get("place", f"Stop {curr_id}")
+            curr_name = curr_info.get("place", str(curr_id))
 
             leg_dist = 0.0
             if i > 0:
@@ -217,7 +364,7 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
             hops.append({
                 "step": i + 1,
                 "node_id": curr_id,
-                "place_name": f"Stop {curr_name}",
+                "place_name": str(curr_name),
                 "leg_distance": leg_dist,
                 "cumulative_distance": round(cumulative, 2)
             })
@@ -233,20 +380,24 @@ class KargoGraphHandler(SimpleHTTPRequestHandler):
             "success": True,
             "reachable": True,
             "start": start_id,
-            "start_name": f"Stop {start_name}",
+            "start_name": str(start_name),
             "destination": dest_id,
-            "destination_name": f"Stop {dest_name}",
+            "destination_name": str(dest_name),
+            "stops": stops,
+            "mode": mode,
+            "steps": steps,
             "total_distance": round(total_distance, 2),
             "path": path,
             "hops": hops,
             "total_stops": len(path),
             "fuel_liters": est_liters,
             "fuel_cost_php": est_cost,
-            "algorithm": "Dijkstra's Algorithm (backend/graph.py)"
+            "algorithm": algo_label
         }
 
 
 def run_server(port=PORT):
+    
     # Try preferred port, fallback to alternatives if occupied
     for candidate_port in [port, 5001, 5002, 8080]:
         try:
