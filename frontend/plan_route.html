@@ -840,11 +840,13 @@
       },
       defaultEdge: {
         color: '#94a3b8',
-        highlight: '#64748b'
+        highlight: '#64748b',
+        hover: '#475569'
       },
       pathEdge: {
         color: '#0284c7',
-        highlight: '#0ea5e9'
+        highlight: '#0ea5e9',
+        hover: '#38bdf8'
       }
     };
 
@@ -1077,7 +1079,11 @@
             background: '#ffffff',
             strokeWidth: 0
           },
-          color: { color: COLORS.defaultEdge.color, highlight: COLORS.defaultEdge.highlight },
+          color: {
+            color: COLORS.defaultEdge.color,
+            highlight: COLORS.defaultEdge.highlight,
+            hover: COLORS.defaultEdge.hover
+          },
           width: 2,
           hidden: !roadsVisible,
           smooth: hasReverse
@@ -1092,6 +1098,10 @@
       const options = {
         physics: {
           enabled: false
+        },
+        edges: {
+          hoverWidth: 0,
+          selectionWidth: 0
         },
         interaction: {
           hover: true,
@@ -1564,7 +1574,7 @@
           distance: dist,
           width: width,
           hidden: !roadsVisible,
-          color: isPathEdge ? { color: '#0284c7', highlight: '#0ea5e9' } : { color: '#94a3b8', highlight: '#64748b' },
+          color: isPathEdge ? COLORS.pathEdge : COLORS.defaultEdge,
           label: labelsVisible ? `${dist} km` : '',
           font: {
             size: labelsVisible ? 11 : 0

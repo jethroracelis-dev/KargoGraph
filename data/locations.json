@@ -204,7 +204,7 @@
     "neighbors": [[49,0.21],[52,0.7]]
   },
   "52": {
-    "place": ["A and A Electrical Supplies", 13.9942893, 121.126897],
+    "place": ["A and A Electrical Supplies", 13.9427588,	121.126986],
     "neighbors": [[51,0.7],[53,0.05]]
   },
   "53": {
@@ -329,10 +329,10 @@
   },
   "83": {
     "place": ["Three M Warehouse", 13.80957, 121.119492],
-    "neighbors": [[84,6.9],[82,3.7],[124,4.4]]
+    "neighbors": [[84,6.9],[82,3.3],[124,4.4]]
   },
   "84": {
-    "place": ["White Gold Feedmills Corporation", 13.794179, 121.089091],
+    "place": ["White Gold Feedmills Corporation", 13.863312, 121.106571],
     "neighbors": [[63,3.1],[65,2.8],[82,6.3],[83,6.9]]
   },
   "85": {
@@ -461,7 +461,7 @@
   },
   "116": {
     "place": ["Julian Pastor Memorial Market Vendors Credit Cooperative", 13.751242, 121.056287],
-    "neighbors": [[127,0.65],[112,0.6],[114,1.2],[128,0.11],[90,2.2]]
+    "neighbors": [[127,0.65],[112,0.6],[114,1.2],[128,0.11],[90,2.2],[117,0.2]]
   },
   "117": {
     "place": ["New Batangas City Public Market", 13.749774, 121.055695],
@@ -469,7 +469,7 @@
   },
   "118": {
     "place": ["South Supermarket", 13.945811, 121.155535],
-    "neighbors": [[42,1],[45,0.55],[46,0.9],[117,0.2]]
+    "neighbors": [[42,1],[45,0.55],[46,0.9]]
   },
   "119": {
     "place": ["Puregold New Market Batangas City", 13.748881, 121.057595],

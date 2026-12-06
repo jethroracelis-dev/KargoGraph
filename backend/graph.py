@@ -690,6 +690,12 @@ if __name__ == "__main__":
     graph.set_options("""
     {
       "edges": {
+        "hoverWidth": 0,
+        "selectionWidth": 0,
+        "color": {
+          "hover": "#38bdf8",
+          "highlight": "#0ea5e9"
+        },
         "arrows": {
           "to": { "enabled": true, "scaleFactor": 0.5 }
         },
@@ -735,7 +741,7 @@ if __name__ == "__main__":
         var shrinkPower = 0.5;
 
         // Limits the apparent size relative to the initial view.
-        var minScreenFactor = 0.1;
+        var minScreenFactor = 0.05;
         var maxScreenFactor = 2.0;
 
 
